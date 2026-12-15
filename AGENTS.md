@@ -1,7 +1,7 @@
 # AGENTS.md — Welly 專案說明（給 Codex Agent）
 
-> 本文件供 AI agent（Codex CLI / Codex 任務）在修改本專案時閱讀，內容與
-> `CLAUDE.md` 同步維護。完成任何非 trivial 的修改後，請將學到的新知識補充到
+> 本文件供 AI agent（Codex CLI / Codex 任務等）在修改本專案時閱讀，是本
+> 專案唯一的 agent 文件。完成任何非 trivial 的修改後，請將學到的新知識補充到
 > 文末「Agent 備註區」，讓後續 agent 受益。
 
 ## 專案概覽
@@ -170,3 +170,5 @@ welly/
   （feeder 不持有 connection、WLTerminal.connection 为 weak）；
   WLEffectView/WLGlobalConfig/DBPrefsWindowController 的 CF create
   皆有對應 release；WLEncoder 轉換表為 static（约 384KB 一次性）。
+- 2026-12-15：CLAUDE.md 已移除，本檔（AGENTS.md）為唯一的 agent 文件；
+  后续 agent 請勿再建立或同步 CLAUDE.md。
