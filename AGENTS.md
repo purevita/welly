@@ -123,3 +123,25 @@ welly/
 ## Agent 備註區（後續 agent 請在此追加）
 
 - 2026-12-15：建立本檔（內容整理自 `CLAUDE.md`）。目前尚無其他備註。
+- 2026-12-15：新增「全形轉半形」功能（Full to Half）。轉換點在
+  `WLTerminalView.m` 的 `insertText:replacementRange:`（鍵盤/IME 路徑），
+  貼上路徑（`performPaste`/`performPasteWrap`）直接呼叫 `insertText:withDelay:`
+  故天然不受轉換影響。開關為 NSUserDefaults key `FullToHalf`（預設關），
+  在 `MainMenu.xib` 以 binding 加到 View 選單與工具列（同 Anti Idle 模式，
+  無 action 程式碼）。anti-idle 現在送 `IAC DO TIMING-MARK`（0xFF 0xFD 0x06）。
+- 2026-12-15：修復「Show Hidden Text 選單勾選狀態重啟後不同步」舊 bug。
+  根因：NSMenuItem 不支援 `name="value"` binding（KVC 抛異常，實測確認），
+  正確 key 是 `state`；且 `WLGlobalConfig` 所有 setter 直接assign ivar、
+  不呼叫 willChange/didChange，故 `WLMainFrameController.m` awakeFromNib 裡
+  的「Trigger KVO」行是 dead code（observeKeys 還有 `showHiddenText` 拼寫
+  錯誤，正確屬性名是 `showsHiddenText`）。修法：Show Hidden / Anti Idle /
+  Full to Half 三個選單項目改用 `name="state"` binding 直接跟 NSUserDefaults
+  同步（工具列 NSButton 維持 `value`，NSButton 支援）。遗留隱患：WLGlobalConfig
+  的 KVO 通知機制整体失效，所有依賴 KVO 的 observers（含 WLTermView）
+  實質上不會被觸發，修改時勿假設 KVO 可用。
+- 2026-12-15：接續修復選單項目變灰：View 選單 autoenablesItems 預設為 YES，
+  「沒有 action」的選單項目會被 auto-enabling 停用（變灰）。已為 Anti Idle
+  與 Full to Half 選單項目加上 `toggleAntiIdle:`／`toggleFullToHalf:` action
+  （target 207，實作是直接反轉對應 NSUserDefaults key）。結論：Welly 的
+  可點擊勾選選單項目需要「action + target + state binding」三件套才會
+  同時滿足可點擊與打勾同步。

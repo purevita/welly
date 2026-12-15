@@ -78,6 +78,8 @@
 #pragma mark -
 #pragma mark Menu:View
 - (IBAction)toggleShowsHiddenText:(id)sender;
+- (IBAction)toggleAntiIdle:(id)sender;
+- (IBAction)toggleFullToHalf:(id)sender;
 - (IBAction)toggleDetectDoubleByte:(id)sender;
 
 - (IBAction)increaseFontSize:(id)sender;

@@ -310,6 +310,16 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
     [WLGlobalConfig sharedInstance].showsHiddenText = show;
 }
 
+- (IBAction)toggleAntiIdle:(id)sender {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults setBool:![defaults boolForKey:@"AntiIdle"] forKey:@"AntiIdle"];
+}
+
+- (IBAction)toggleFullToHalf:(id)sender {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults setBool:![defaults boolForKey:@"FullToHalf"] forKey:@"FullToHalf"];
+}
+
 - (IBAction)closeMessageWindow:(id)sender {
     [_messageWindow orderOut: self];
 }
