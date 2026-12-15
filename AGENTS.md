@@ -172,3 +172,36 @@ welly/
   皆有對應 release；WLEncoder 轉換表為 static（约 384KB 一次性）。
 - 2026-12-15：CLAUDE.md 已移除，本檔（AGENTS.md）為唯一的 agent 文件；
   后续 agent 請勿再建立或同步 CLAUDE.md。
+- 2026-12-15：新增 `FEATURE_REVIEW.md`（repo 根目錄）：功能審查與移除／
+  修改／新功能的逐條追蹤清單（B-1~B-4 移除、C-1~C-6 修改、D-1~D-8 新功能）。
+  处理其中任何一项后请同步更新该文件的 checkbox 状态，并将结论摘要追加到本区。
+- 2026-12-15：FEATURE_REVIEW.md 執行順序決定：逐項處理（B-1→B-3→B-2→C-1），
+  一項一個 commit 並逐項 build 驗證；B-4（ssh1:// 分支）已併入 C-1（SSH 重構）
+  一起處理，不单独执行（標記為 [-]）。
+- 2026-12-15：完成 FEATURE_REVIEW.md 第 1–4 項（未 commit）：
+  B-1 移除 Default Telnet/SSH Client 偏好（LSSetDefaultHandlerForURLScheme 死功能，
+  含 DBPrefsWindowController 全部 LaunchServices 代码）；B-3 移除 Help Book
+  （Welly/Help/、Info.plist CFBundleHelpBook*、整個 Help 選單、pbxproj 4 處參照）；
+  B-2 移除 Auto Reply 全功能（WLMessageDelegate 自動回覆與未讀視窗機制、WLSite 欄位、
+  MainMenu/Preferences/SitesPanel xib、三語字串）——**保留**了未聚焦時的新訊息
+  NSUserNotification 與 messageCount/Dock badge；C-1+B-4 SSH 重構：統一用系統
+  /usr/bin/ssh（StrictHostKeyChecking=accept-new，known_hosts 存於持久的
+  Application Support/tmp，可跨啟動驗證）、刪除 vendored plink 與 ssh1 version 邏輯
+  （ssh1:// 前綴仍辨識、等同 ssh://）、SSH 密碼改為經連線送出（login 對 ssh 跳過
+  用户名；pty 為 raw mode 無本地 echo，密碼緩衝至 ssh 讀取）、子程序環境變數
+  PUTTYDIR 改 PATH。四項皆通過 xcodebuild Debug。**待實測：SSH 密碼登入。**
+  另驗證可用 build 指令：`xcodebuild -project Welly.xcodeproj -scheme Welly
+  -configuration Debug build -derivedDataPath build`（build/ 已在 .gitignore；
+  注意 -derivedDataPath 必須搭配 -scheme，不能用 -target）。
+- 2026-12-16：斷電後復核第 1–4 項工作區（build 通過、檔案無損），補兩處 B-2 殘留：
+  (1) `WLConnection.m` `didReceiveNewMessage:` 的過時注釋（仍寫 auto-reply delegate）；
+  (2) `zh-Hans/zh-Hant.lproj` 的 `MainMenu.strings`／`SitesPanel.strings` 中已刪 UI 的
+  孤兒條目（ObjectID 972/976/1089/64）。知識：xib 在地化 `.strings` 以 ObjectID 為 key，
+  從 xib 刪物件後其條目不會自動消失，須手動清（build 不報錯，純死資料）。
+  四項（B-1／B-3／B-2／C-1 含 B-4）已合併為一笔 commit（含本檔與 FEATURE_REVIEW.md）。
+  待實測：SSH 密碼登入。
+- 2026-12-16：斷電重開機後發現 login keychain 無法存取：xcodebuild 簽章報
+  "No Mac Development signing certificate found"（team VHJQ68X693），`security`
+  指令亦異常；但 12-15 的 build 產物簽章正常（TeamIdentifier 正確），推測是
+  keychain 锁定而非憑證遺失，請使用者解鎖 keychain 後簽章 build 應可恢復。
+  過渡期驗證編譯可跑 `xcodebuild ... CODE_SIGNING_ALLOWED=NO`（不簽章）。

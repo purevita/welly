@@ -4,14 +4,8 @@
 
 #import "DBPrefsWindowController.h"
 #import "WLGlobalConfig.h"
-#import <ApplicationServices/ApplicationServices.h>
 
 static DBPrefsWindowController *_sharedPrefsWindowController = nil;
-
-@interface DBPrefsWindowController (Private)
-- (void) setupMenuOfURLScheme: (NSString *) scheme forPopUpButton: (NSPopUpButton *) button ;
-+ (NSArray *) applicationIdentifierArrayForURLScheme: (NSString *) scheme ;
-@end
 
 @implementation DBPrefsWindowController
 
@@ -27,79 +21,12 @@ static DBPrefsWindowController *_sharedPrefsWindowController = nil;
     return _sharedPrefsWindowController;
 }
 
-+ (NSArray *)applicationIdentifierArrayForURLScheme: (NSString *) scheme {
-    CFArrayRef array = LSCopyAllHandlersForURLScheme((__bridge CFStringRef)scheme);
-    NSMutableArray *result = [NSMutableArray arrayWithArray: (__bridge NSArray *) array];
-    CFRelease(array);
-    return result;
-}
-
-
 + (NSString *)nibName
 // Subclasses can override this to use a nib with a different name.
 {
     return @"Preferences";
 }
 
-#pragma mark -
-#pragma mark Setup & Teardown
-
-- (void)setupMenuOfURLScheme:(NSString *)scheme 
-              forPopUpButton:(NSPopUpButton *)button {
-    NSString *wellyIdentifier = [NSBundle mainBundle].bundleIdentifier.lowercaseString;
-    NSMutableArray *array = [NSMutableArray arrayWithArray: [DBPrefsWindowController applicationIdentifierArrayForURLScheme: scheme]];
-    NSWorkspace *ws = [NSWorkspace sharedWorkspace];
-    NSMutableArray *menuItems = [NSMutableArray array];
-    
-    int wellyCount = 0;
-    for (NSString *appId in array) 
-        if ([appId.lowercaseString isEqualToString: wellyIdentifier]) 
-            wellyCount++;
-    if (wellyCount == 0)
-        [array addObject: [NSBundle mainBundle].bundleIdentifier];
-    
-    for (NSString *appId in array) {
-        CFStringRef appNameInCFString;
-        NSString *appPath = [ws absolutePathForAppBundleWithIdentifier: appId];
-        if (appPath) {
-            NSURL *appURL = [NSURL fileURLWithPath: appPath];
-            if (LSCopyDisplayNameForURL((__bridge CFURLRef)appURL, &appNameInCFString) == noErr) {                
-                NSString *appName = [NSString stringWithString: (__bridge NSString *) appNameInCFString];
-                CFRelease(appNameInCFString);
-                
-                if (wellyCount > 1 && [appId.lowercaseString isEqualToString: wellyIdentifier])
-                    appName = [NSString stringWithFormat:@"%@ (%@)", appName, [NSBundle bundleWithPath: appPath].infoDictionary[@"CFBundleVersion"]];
-                
-                NSImage *appIcon = [ws iconForFile:appPath];
-                appIcon.size = NSMakeSize(16, 16);
-                
-                NSMenuItem *item = [[NSMenuItem alloc] initWithTitle: (NSString *)appName action: NULL keyEquivalent: @""];
-                item.representedObject = appId;
-                if (appIcon) item.image = appIcon;
-                [menuItems addObject: item];
-            }            
-        }
-    }
-    
-    NSMenu *menu = [[NSMenu alloc] initWithTitle: @"PopUp Menu"];
-    for (NSMenuItem *item in menuItems) 
-        [menu addItem: item];
-    button.menu = menu;
-    
-    /* Select the default client */
-    CFStringRef defaultHandler = LSCopyDefaultHandlerForURLScheme((__bridge CFStringRef) scheme);
-    if (defaultHandler) {
-        NSInteger index = [button indexOfItemWithRepresentedObject: (__bridge NSString *) defaultHandler];
-        if (index != -1) 
-            [button selectItemAtIndex: index];
-        CFRelease(defaultHandler);
-    }
-}
-
-- (void)awakeFromNib {
-    [self setupMenuOfURLScheme:@"telnet" forPopUpButton:_telnetPopUpButton];
-    [self setupMenuOfURLScheme:@"ssh" forPopUpButton:_sshPopUpButton];
-}
 
 - (instancetype)initWithWindow:(NSWindow *)window
 // -initWithWindow: is the designated initializer for NSWindowController.
@@ -197,17 +124,6 @@ static DBPrefsWindowController *_sharedPrefsWindowController = nil;
     
 }
 
-- (IBAction) setDefaultTelnetClient: (id) sender {
-    NSString *appId = [sender selectedItem].representedObject;
-    if (appId) 
-        LSSetDefaultHandlerForURLScheme(CFSTR("telnet"), (__bridge CFStringRef)appId);
-}
-
-- (IBAction) setDefaultSSHClient: (id) sender {
-    NSString *appId = [sender selectedItem].representedObject;
-    if (appId) 
-        LSSetDefaultHandlerForURLScheme(CFSTR("ssh"), (__bridge CFStringRef)appId);    
-}
 
 #pragma mark -
 #pragma mark Configuration

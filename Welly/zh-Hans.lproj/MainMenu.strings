@@ -233,21 +233,6 @@
 /* Class = "NSMenuItem"; title = "Cut"; ObjectID = "883"; */
 "883.title" = "剪切";
 
-/* Class = "NSToolbarItem"; label = "Auto Reply"; ObjectID = "972"; */
-"972.label" = "自动回复";
-
-/* Class = "NSToolbarItem"; paletteLabel = "Auto Reply"; ObjectID = "972"; */
-"972.paletteLabel" = "自动回复";
-
-/* Class = "NSMenuItem"; ibShadowedToolTip = "Enable/disable auto reply for current site"; ObjectID = "976"; */
-"976.ibShadowedToolTip" = "打开或关闭当前站点的自动回复功能";
-
-/* Class = "NSMenuItem"; title = "Auto Reply"; ObjectID = "976"; */
-"976.title" = "自动回复";
-
-/* Class = "NSWindow"; title = "Message Window"; ObjectID = "1089"; */
-"1089.title" = "Message Window";
-
 /* Class = "NSToolbarItem"; label = "Full Text"; ObjectID = "1129"; */
 "1129.label" = "全文下载";
 

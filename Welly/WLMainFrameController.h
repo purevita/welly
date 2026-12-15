@@ -22,10 +22,8 @@
     IBOutlet NSPanel *_composeWindow;
     
     IBOutlet NSWindow *_mainWindow;
-    IBOutlet NSPanel *_messageWindow;
     IBOutlet id _addressBar;
     IBOutlet id _detectDoubleByteButton;
-    IBOutlet id _autoReplyButton;
     IBOutlet id _mouseButton;
     
     IBOutlet WLTabView *__weak _tabView;
@@ -35,15 +33,11 @@
     IBOutlet NSMenuItem *_detectDoubleByteMenuItem;
     IBOutlet NSMenuItem *_closeWindowMenuItem;
     IBOutlet NSMenuItem *_closeTabMenuItem;
-    IBOutlet NSMenuItem *_autoReplyMenuItem;
     IBOutlet NSMenuItem *_mouseMenuItem;
     IBOutlet NSMenuItem *_showHiddenTextMenuItem;
     IBOutlet NSMenuItem *_encodingMenuItem;
     
     IBOutlet NSMenuItem *_sitesMenu;
-    
-    /* Message */
-    IBOutlet NSTextView *_unreadMessageTextView;
     
 @private
     // Full Screen
@@ -57,7 +51,6 @@
 
 + (WLMainFrameController *)sharedInstance;
 
-- (IBAction)toggleAutoReply:(id)sender;
 - (IBAction)toggleMouseAction:(id)sender;
 
 - (IBAction)connectLocation:(id)sender;
@@ -71,9 +64,6 @@
 - (IBAction)openEmoticonsPanel:(id)sender;
 - (IBAction)openComposePanel:(id)sender;
 - (IBAction)downloadPost:(id)sender;
-
-// Message
-- (IBAction)closeMessageWindow:(id)sender;
 
 #pragma mark -
 #pragma mark Menu:View

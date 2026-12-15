@@ -50,14 +50,10 @@
     BOOL _crossFade;
     BOOL _shiftSlowsAnimation;
     
-    IBOutlet NSPopUpButton *_telnetPopUpButton;
-    IBOutlet NSPopUpButton *_sshPopUpButton;
-    
     IBOutlet NSView *_generalPrefView;
     IBOutlet NSView *_connectionPrefView;
     IBOutlet NSView *_fontsPrefView;
     IBOutlet NSView *_colorsPrefView;
-    IBOutlet NSView *_autoReplyPrefView;
     
     NSView *contentSubview;
     NSViewAnimation *viewAnimation;
@@ -65,9 +61,6 @@
 
 - (IBAction) setChineseFont: (id) sender;
 - (IBAction) setEnglishFont: (id) sender;
-
-- (IBAction) setDefaultTelnetClient: (id) sender;
-- (IBAction) setDefaultSSHClient: (id) sender;
 
 + (DBPrefsWindowController *)sharedPrefsWindowController;
 + (NSString *)nibName;

@@ -18,11 +18,9 @@ NSString *const YLSiteEncodingAttributeName = @"encoding";
 NSString *const YLSiteAnsiColorKeyAttributeName = @"ansicolorkey";
 NSString *const YLSiteDetectDoubleByteAttributeName = @"detectdoublebyte";
 NSString *const YLSiteEnableMouseAttributeName = @"enablemouse";
-NSString *const YLSiteAutoReplyStringAttributeName = @"autoreplystring";
 NSString *const WLSiteProxyTypeAttributeName = @"proxytype";
 NSString *const WLSiteProxyAddressAttributeName = @"proxyaddress";
 
-NSString *const WLDefaultAutoReplyString = @"DefaultAutoReplyString";
 NSString *const WLDefaultSiteName = @"DefaultSiteName";
 
 @implementation WLSite
@@ -38,8 +36,6 @@ NSString *const WLDefaultSiteName = @"DefaultSiteName";
         self.shouldDetectDoubleByte = [WLGlobalConfig sharedInstance].shouldDetectDoubleByte;
         self.shouldEnableMouse = [WLGlobalConfig sharedInstance].shouldEnableMouse;
         self.ansiColorKey = [WLGlobalConfig sharedInstance].defaultANSIColorKey;
-        [self setShouldAutoReply:NO];
-        [self setAutoReplyString:NSLocalizedString(WLDefaultAutoReplyString, @"Site")];
         self.proxyType = 0;
         self.proxyAddress = @"";
     }
@@ -70,8 +66,6 @@ NSString *const WLDefaultSiteName = @"DefaultSiteName";
     s.ansiColorKey = (YLANSIColorKey)[[d valueForKey:YLSiteAnsiColorKeyAttributeName] unsignedShortValue];
     s.shouldDetectDoubleByte = [[d valueForKey:YLSiteDetectDoubleByteAttributeName] boolValue];
     s.shouldEnableMouse = [[d valueForKey:YLSiteEnableMouseAttributeName] boolValue];
-    [s setShouldAutoReply:NO];
-    s.autoReplyString = [d valueForKey:YLSiteAutoReplyStringAttributeName] ?: NSLocalizedString(WLDefaultAutoReplyString, @"Site");
     s.proxyType = [[d valueForKey:WLSiteProxyTypeAttributeName] unsignedShortValue];
     s.proxyAddress = [d valueForKey:WLSiteProxyAddressAttributeName] ?: @"";
     return s;
@@ -83,7 +77,6 @@ NSString *const WLDefaultSiteName = @"DefaultSiteName";
              YLSiteAnsiColorKeyAttributeName: [NSNumber numberWithUnsignedShort:self.ansiColorKey], 
              YLSiteDetectDoubleByteAttributeName: @(self.shouldDetectDoubleByte),
              YLSiteEnableMouseAttributeName: @(self.shouldEnableMouse),
-             YLSiteAutoReplyStringAttributeName: self.autoReplyString ?: @"",
              WLSiteProxyTypeAttributeName: [NSNumber numberWithUnsignedShort:self.proxyType],
              WLSiteProxyAddressAttributeName: self.proxyAddress ?: @""};
 }
@@ -103,8 +96,6 @@ NSString *const WLDefaultSiteName = @"DefaultSiteName";
     s.encoding = self.encoding;
     s.ansiColorKey = self.ansiColorKey;
     s.shouldDetectDoubleByte = self.shouldDetectDoubleByte;
-    [s setShouldAutoReply:NO];
-    s.autoReplyString = self.autoReplyString;
     s.shouldEnableMouse = self.shouldEnableMouse;
     s.proxyType = self.proxyType;
     s.proxyAddress = self.proxyAddress;

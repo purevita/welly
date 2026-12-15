@@ -180,8 +180,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
         [self updateEncodingMenu];
         [_detectDoubleByteButton setState:site.shouldDetectDoubleByte ? NSOnState : NSOffState];
         _detectDoubleByteMenuItem.state = site.shouldDetectDoubleByte ? NSOnState : NSOffState;
-        [_autoReplyButton setState:site.shouldAutoReply ? NSOnState : NSOffState];
-        _autoReplyMenuItem.state = site.shouldAutoReply ? NSOnState : NSOffState;
         [_mouseButton setState:site.shouldEnableMouse ? NSOnState : NSOffState];
         _mouseMenuItem.state = site.shouldEnableMouse ? NSOnState : NSOffState;
     }
@@ -264,25 +262,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
     _detectDoubleByteMenuItem.state = (ddb ? NSOnState : NSOffState);
 }
 
-- (IBAction)toggleAutoReply:(id)sender {
-    BOOL ar = [sender state];
-    if ([sender isKindOfClass: [NSMenuItem class]])
-        ar = !ar;
-    // set the state of the button and menuitem
-    [_autoReplyButton setState: ar ? NSOnState : NSOffState];
-    _autoReplyMenuItem.state = ar ? NSOnState : NSOffState;
-    if (!ar && ar != _tabView.frontMostConnection.site.shouldAutoReply) {
-        // when user is to close auto reply, 
-        if (_tabView.frontMostConnection.messageDelegate.unreadCount > 0) {
-            // we should inform him with the unread messages
-            [_tabView.frontMostConnection.messageDelegate showUnreadMessagesOnTextView:_unreadMessageTextView];
-            [_messageWindow makeKeyAndOrderFront:self];
-        }
-    }
-    
-    _tabView.frontMostConnection.site.shouldAutoReply = ar;
-}
-
 - (IBAction)toggleMouseAction:(id)sender {
     if (!_tabView.frontMostConnection)
         return;
@@ -318,10 +297,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
 - (IBAction)toggleFullToHalf:(id)sender {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults setBool:![defaults boolForKey:@"FullToHalf"] forKey:@"FullToHalf"];
-}
-
-- (IBAction)closeMessageWindow:(id)sender {
-    [_messageWindow orderOut: self];
 }
 
 - (IBAction)setEncoding:(id)sender {

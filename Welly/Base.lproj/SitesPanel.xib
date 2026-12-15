@@ -36,7 +36,6 @@
                 <string>ANSIColorKey</string>
                 <string>shouldDetectDoubleByte</string>
                 <string>ansiColorKey</string>
-                <string>autoReplyString</string>
                 <string>shouldEnableMouse</string>
                 <string>proxyType</string>
                 <string>proxyAddress</string>
@@ -319,31 +318,6 @@ wss://[id@]example.com[:port][/bbs]</string>
                                                             <outlet property="nextKeyView" destination="22" id="84"/>
                                                         </connections>
                                                     </popUpButton>
-                                                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="27">
-                                                        <rect key="frame" x="2" y="119" width="73" height="14"/>
-                                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                        <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Auto Reply:" id="64">
-                                                            <font key="font" metaFont="smallSystem"/>
-                                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                                        </textFieldCell>
-                                                    </textField>
-                                                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="26">
-                                                        <rect key="frame" x="82" y="117" width="208" height="19"/>
-                                                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
-                                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="65">
-                                                            <font key="font" metaFont="smallSystem"/>
-                                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                                            <connections>
-                                                                <binding destination="1" name="value" keyPath="selection.autoReplyString" id="107"/>
-                                                            </connections>
-                                                        </textFieldCell>
-                                                        <connections>
-                                                            <binding destination="1" name="value" keyPath="selection.autoReplyString" id="93"/>
-                                                            <outlet property="nextKeyView" destination="28" id="86"/>
-                                                        </connections>
-                                                    </textField>
                                                     <textField toolTip="[proxy.server.address[:port]]" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="22">
                                                         <rect key="frame" x="157" y="92" width="133" height="19"/>
                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
@@ -396,7 +370,7 @@ wss://[id@]example.com[:port][/bbs]</string>
                                                         </buttonCell>
                                                         <connections>
                                                             <binding destination="1" name="value" keyPath="selection.shouldDetectDoubleByte" id="105"/>
-                                                            <outlet property="nextKeyView" destination="26" id="79"/>
+                                                            <outlet property="nextKeyView" destination="28" id="79"/>
                                                         </connections>
                                                     </button>
                                                 </subviews>

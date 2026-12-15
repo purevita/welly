@@ -133,8 +133,6 @@
 #define CELLSTATE(x) ((x) ? NSOnState : NSOffState)
         [_detectDoubleByteButton setState:CELLSTATE([site shouldDetectDoubleByte])];
         [_detectDoubleByteMenuItem setState:CELLSTATE([site shouldDetectDoubleByte])];
-        [_autoReplyButton setState:CELLSTATE([site shouldAutoReply])];
-        [_autoReplyMenuItem setState:CELLSTATE([site shouldAutoReply])];
         [_mouseButton setState:CELLSTATE([site shouldEnableMouse])];
         [_mouseMenuItem setState:CELLSTATE([site shouldEnableMouse])];
 #undef CELLSTATE

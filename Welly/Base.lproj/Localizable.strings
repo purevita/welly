@@ -37,11 +37,6 @@
 /* Site */
 "DefaultSiteName" = "Untitled";
 
-/* Auto Reply */
-"DefaultAutoReplyString" = "[Welly] I'm not around, please contact me later.";
-"MessageWindowTitle" = "You have %d unread message(s)";
-"AutoReplyUserNotificationFormat" = "%@\n(replied automatically)";
-
 /* Preview */
 "Connecting" = "Connecting";
 "Completed" = "Completed";

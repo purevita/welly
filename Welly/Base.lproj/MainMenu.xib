@@ -278,12 +278,6 @@
                                     <action selector="addCurrentSite:" target="207" id="1632"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Auto Reply" toolTip="Enable/disable auto reply for current site" id="976">
-                                <attributedString key="attributedTitle"/>
-                                <connections>
-                                    <action selector="toggleAutoReply:" target="207" id="1645"/>
-                                </connections>
-                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="270">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
@@ -331,17 +325,6 @@
                             <menuItem title="Bring All to Front" id="5">
                                 <connections>
                                     <action selector="arrangeInFront:" target="-1" id="39"/>
-                                </connections>
-                            </menuItem>
-                        </items>
-                    </menu>
-                </menuItem>
-                <menuItem title="Help" id="103">
-                    <menu key="submenu" title="Help" id="106">
-                        <items>
-                            <menuItem title="Welly Help" keyEquivalent="?" id="111">
-                                <connections>
-                                    <action selector="showHelp:" target="-1" id="122"/>
                                 </connections>
                             </menuItem>
                         </items>
@@ -832,20 +815,6 @@ wss://[id@]example.com[:port][/bbs]</string>
                             </connections>
                         </button>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="23A0A597-93F4-41FE-946C-E22EFACE5154" label="Auto Reply" paletteLabel="Auto Reply" image="arrowshape.turn.up.left" catalog="system" sizingBehavior="auto" id="972">
-                        <nil key="toolTip"/>
-                        <button key="view" verticalHuggingPriority="750" id="970">
-                            <rect key="frame" x="18" y="14" width="29" height="23"/>
-                            <autoresizingMask key="autoresizingMask"/>
-                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="arrowshape.turn.up.left" catalog="system" imagePosition="overlaps" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="971">
-                                <behavior key="behavior" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                <font key="font" metaFont="system"/>
-                            </buttonCell>
-                            <connections>
-                                <action selector="toggleAutoReply:" target="207" id="1644"/>
-                            </connections>
-                        </button>
-                    </toolbarItem>
                 </allowedToolbarItems>
                 <defaultToolbarItems>
                     <toolbarItem reference="418"/>
@@ -861,7 +830,6 @@ wss://[id@]example.com[:port][/bbs]</string>
                     <toolbarItem reference="436"/>
                     <toolbarItem reference="1188"/>
                     <toolbarItem reference="415"/>
-                    <toolbarItem reference="972"/>
                 </defaultToolbarItems>
                 <connections>
                     <outlet property="delegate" destination="207" id="832"/>
@@ -873,64 +841,21 @@ wss://[id@]example.com[:port][/bbs]</string>
             </connections>
             <point key="canvasLocation" x="142" y="-262"/>
         </window>
-        <window title="Message Window" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" hidesOnDeactivate="YES" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="1089" userLabel="Message Window" customClass="NSPanel">
-            <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES" utility="YES" HUD="YES"/>
-            <rect key="contentRect" x="196" y="85" width="234" height="425"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1055"/>
-            <view key="contentView" id="1090">
-                <rect key="frame" x="0.0" y="0.0" width="234" height="425"/>
-                <autoresizingMask key="autoresizingMask"/>
-                <subviews>
-                    <scrollView fixedFrame="YES" borderType="none" horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" hasHorizontalScroller="NO" hasVerticalScroller="NO" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="1092">
-                        <rect key="frame" x="0.0" y="0.0" width="234" height="425"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
-                        <clipView key="contentView" drawsBackground="NO" copiesOnScroll="NO" id="ab3-Le-rLU">
-                            <rect key="frame" x="0.0" y="0.0" width="234" height="425"/>
-                            <autoresizingMask key="autoresizingMask"/>
-                            <subviews>
-                                <textView editable="NO" selectable="NO" drawsBackground="NO" importsGraphics="NO" horizontallyResizable="YES" verticallyResizable="YES" findStyle="panel" usesRuler="YES" spellingCorrection="YES" smartInsertDelete="YES" id="1095">
-                                    <rect key="frame" x="0.0" y="0.0" width="234" height="425"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" heightSizable="YES" flexibleMaxY="YES"/>
-                                    <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    <size key="minSize" width="234" height="425"/>
-                                    <size key="maxSize" width="483" height="10000000"/>
-                                    <color key="insertionPointColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                </textView>
-                            </subviews>
-                        </clipView>
-                        <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" doubleValue="1" horizontal="YES" id="1094">
-                            <rect key="frame" x="-100" y="-100" width="87" height="18"/>
-                            <autoresizingMask key="autoresizingMask"/>
-                        </scroller>
-                        <scroller key="verticalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="NO" id="1093">
-                            <rect key="frame" x="-100" y="-100" width="15" height="254"/>
-                            <autoresizingMask key="autoresizingMask"/>
-                        </scroller>
-                    </scrollView>
-                </subviews>
-            </view>
-            <point key="canvasLocation" x="115" y="-925"/>
-        </window>
         <customObject id="207" userLabel="YLController" customClass="WLMainFrameController">
             <connections>
                 <outlet property="_addressBar" destination="255" id="271"/>
-                <outlet property="_autoReplyButton" destination="970" id="975"/>
-                <outlet property="_autoReplyMenuItem" destination="976" id="978"/>
                 <outlet property="_closeTabMenuItem" destination="319" id="321"/>
                 <outlet property="_closeWindowMenuItem" destination="73" id="320"/>
                 <outlet property="_detectDoubleByteButton" destination="413" id="945"/>
                 <outlet property="_detectDoubleByteMenuItem" destination="488" id="946"/>
                 <outlet property="_encodingMenuItem" destination="840" id="853"/>
                 <outlet property="_mainWindow" destination="21" id="377"/>
-                <outlet property="_messageWindow" destination="1089" id="1091"/>
                 <outlet property="_mouseButton" destination="1186" id="1190"/>
                 <outlet property="_mouseMenuItem" destination="NP6-Kb-gZr" id="sfC-s3-c7L"/>
                 <outlet property="_showHiddenTextMenuItem" destination="487" id="499"/>
                 <outlet property="_sitesMenu" destination="266" id="1629"/>
                 <outlet property="_tabBarControl" destination="303" id="1659"/>
                 <outlet property="_tabView" destination="206" id="1658"/>
-                <outlet property="_unreadMessageTextView" destination="1095" id="1096"/>
             </connections>
         </customObject>
         <customObject id="846" customClass="WLGlobalConfig"/>

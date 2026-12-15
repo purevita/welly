@@ -12,15 +12,11 @@
 @class WLConnection;
 @interface WLMessageDelegate : NSObject {
     WLConnection *__weak _connection;
-    NSMutableString *_unreadMessage;
-    int _unreadCount;
 }
-@property (readonly) int unreadCount;
 
 - (instancetype)initWithConnection:(WLConnection *)connection;
 
 - (void)setConnection:(WLConnection *)connection;
 - (void)connectionDidReceiveNewMessage:(NSString *)message
                             fromCaller:(NSString *)callerName;
-- (void)showUnreadMessagesOnTextView:(NSTextView *)textView;
 @end

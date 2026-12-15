@@ -19,8 +19,6 @@
 @property (readwrite, assign) WLEncoding encoding;
 @property (readwrite, assign) YLANSIColorKey ansiColorKey;
 @property (readwrite, assign) BOOL shouldDetectDoubleByte;
-@property (readwrite, assign) BOOL shouldAutoReply;
-@property (readwrite, copy) NSString *autoReplyString;
 @property (readwrite, assign) BOOL shouldEnableMouse;
 @property (readwrite, assign) WLProxyType proxyType;
 @property (readwrite, copy) NSString *proxyAddress;
