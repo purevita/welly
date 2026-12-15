@@ -104,7 +104,7 @@
     // Set the size back
     [self setFont:NO];
     
-    [_mainWindow setOpaque:NO];
+    [_mainWindow setOpaque:YES];
     // Move view back
     _tabView.frame = _originalTabFrame;
     _mainWindow.backgroundColor = _originalWindowBackgroundColor;

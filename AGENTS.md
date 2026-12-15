@@ -145,3 +145,14 @@ welly/
   （target 207，實作是直接反轉對應 NSUserDefaults key）。結論：Welly 的
   可點擊勾選選單項目需要「action + target + state binding」三件套才會
   同時滿足可點擊與打勾同步。
+- 2026-12-15：修復新版 macOS（26/27）主視窗標題列變黑。根因：
+  `WLMainFrameController.m` awakeFromNib 的 2008 年老寫法
+  `setOpaque:NO` + `backgroundColor = clearColor`，新版 macOS 下非
+  opaque 視窗的標題列失去系統 material 而渲染成黑色。修法：
+  `setOpaque:YES` + `NSColor.windowBackgroundColor`。contentView 已被
+  `WLTabView`（576pt）+ 頂部 22pt `WLTabBarControl` 完全覆蓋，視窗
+  背景色實際只影響標題列，故此改動無其他視覺副作用。
+  `WLMainFrameController+FullScreen.m` 的 `windowWillExitFullScreen`
+  也有 `setOpaque:NO`，已同步改為 YES，否則進出全螢幕後問題復現。
+  注意：`WLEffectView` 只是 CALayer 熱區覆層（非 NSVisualEffectView），
+  視窗本身不需要透明，切勿因「熱區半透明效果」而改回 clear color。
