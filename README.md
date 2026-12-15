@@ -4,6 +4,8 @@
 
 [English](https://wellybbs.com)&emsp;[简体中文](https://wellybbs.com/zh-Hans)&emsp;[繁體中文](https://wellybbs.com/zh-Hant)
 
+**Note:** This is a personal fork of [ytang/welly](https://github.com/ytang/welly) maintained by [purevita](https://github.com/purevita). See [Changes in this fork](#changes-in-this-fork) below for what's different from upstream.
+
 Welly is a client for terminal BBS (Bulletin Board Systems), such as MITBBS, NewSMTH, PTT, and zixia BBS. It supports Telnet, SSH (Version 1 & 2), and WebSocket.
 
 Welly is optimized for both Macs with Apple silicon and Intel-based Macs.
@@ -52,9 +54,14 @@ Compared with generic terminal emulators, Welly has many features specially desi
 
 We fully respect your privacy. All your data, such as your passwords, bookmarks, and emoticons, are stored locally. Welly, as a BBS client, does not collect any information. However, if you use Welly to connect to a BBS site, you are subject to that BBS site's privacy policy.
 
-## Support
+## Changes in this fork
 
-If you need any support, please [create an issue](https://github.com/ytang/welly/issues).
+- Added "Full to Half" conversion for typed input (View menu and toolbar toggle).
+- Anti-idle keepalive now sends Telnet `IAC DO TIMING-MARK`.
+- Fixed menu item checkmark sync and enablement (Show Hidden Text, Anti Idle, Full to Half).
+- Fixed black title bar on recent macOS versions (opaque window with the standard window background).
+- Fixed a dangling pointer in IP address tooltips and bounded the IP lookup cache.
+- Updated the IP geolocation database (QQWry.dat) to 2024-09-25.
 
 ## Note
 
