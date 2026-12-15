@@ -1,9 +1,5 @@
 # Welly
 
-[![Download on the Mac App Store](https://wellybbs.com/assets/badge.svg)](https://apps.apple.com/us/app/id1521402269)
-
-[English](https://wellybbs.com)&emsp;[简体中文](https://wellybbs.com/zh-Hans)&emsp;[繁體中文](https://wellybbs.com/zh-Hant)
-
 **Note:** This is a personal fork of [ytang/welly](https://github.com/ytang/welly) maintained by [purevita](https://github.com/purevita). See [Changes in this fork](#changes-in-this-fork) below for what's different from upstream.
 
 Welly is a client for terminal BBS (Bulletin Board Systems), such as MITBBS, NewSMTH, PTT, and zixia BBS. It supports Telnet, SSH (Version 1 & 2), and WebSocket.
