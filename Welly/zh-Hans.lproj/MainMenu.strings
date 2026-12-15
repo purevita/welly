@@ -173,6 +173,12 @@
 /* Class = "NSToolbarItem"; paletteLabel = "Anti Idle"; ObjectID = "442"; */
 "442.paletteLabel" = "防发呆";
 
+/* Class = "NSToolbarItem"; label = "Full to Half"; ObjectID = "FhT-01-item"; */
+"FhT-01-item.label" = "全角转半形";
+
+/* Class = "NSToolbarItem"; paletteLabel = "Full to Half"; ObjectID = "FhT-01-item"; */
+"FhT-01-item.paletteLabel" = "全角转半形";
+
 /* Class = "NSMenuItem"; title = "Customize Toolbar..."; ObjectID = "475"; */
 "475.title" = "自定工具栏...";
 
@@ -187,6 +193,12 @@
 
 /* Class = "NSMenuItem"; title = "Anti Idle"; ObjectID = "486"; */
 "486.title" = "防发呆";
+
+/* Class = "NSMenuItem"; title = "Full to Half"; ObjectID = "FhM-01-menu"; */
+"FhM-01-menu.title" = "全角转半形";
+
+/* Class = "NSMenuItem"; ibShadowedToolTip = "Convert full-width alphanumeric symbols to half-width when typing; pasted text is not affected"; ObjectID = "FhM-01-menu"; */
+"FhM-01-menu.ibShadowedToolTip" = "输入时自动将全角英数符号转为半角，贴上的内容不受影响";
 
 /* Class = "NSMenuItem"; title = "Show Hidden Text"; ObjectID = "487"; */
 "487.title" = "显示隐藏文字";

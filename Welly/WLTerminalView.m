@@ -876,8 +876,28 @@ BOOL isEnglishNumberAlphabet(unsigned char c) {
 #pragma mark -
 #pragma mark NSTextInputClient Protocol
 /* NSTextInputClient protocol */
+
+static NSString *WLConvertFullWidthToHalfWidth(NSString *s) {
+    NSUInteger len = s.length;
+    unichar *buf = (unichar *)malloc(len * sizeof(unichar));
+    for (NSUInteger i = 0; i < len; i++) {
+        unichar c = [s characterAtIndex:i];
+        if (c >= 0xFF01 && c <= 0xFF5E)
+            c -= 0xFEE0;
+        else if (c == 0x3000)
+            c = 0x0020;
+        buf[i] = c;
+    }
+    NSString *result = [NSString stringWithCharacters:buf length:len];
+    free(buf);
+    return result;
+}
+
 // instead of keyDown: aString can be NSString or NSAttributedString
 - (void)insertText:(id)aString replacementRange:(NSRange)replacementRange {
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"FullToHalf"] &&
+        [aString isKindOfClass:[NSString class]])
+        aString = WLConvertFullWidthToHalfWidth(aString);
     [self insertText:aString withDelay:0];
 }
 

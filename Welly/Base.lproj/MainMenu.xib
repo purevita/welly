@@ -186,12 +186,20 @@
                         <items>
                             <menuItem title="Anti Idle" toolTip="Enable/disable anti-adle" id="486">
                                 <connections>
-                                    <binding destination="401" name="value" keyPath="values.AntiIdle" id="491"/>
+                                    <action selector="toggleAntiIdle:" target="207" id="AId-01-act"/>
+                                    <binding destination="401" name="state" keyPath="values.AntiIdle" id="491"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Full to Half" toolTip="Convert full-width alphanumeric symbols to half-width when typing; pasted text is not affected" id="FhM-01-menu">
+                                <connections>
+                                    <action selector="toggleFullToHalf:" target="207" id="FhM-01-act"/>
+                                    <binding destination="401" name="state" keyPath="values.FullToHalf" id="FhM-01-bind"/>
                                 </connections>
                             </menuItem>
                             <menuItem title="Show Hidden Text" id="487">
                                 <connections>
                                     <action selector="toggleShowsHiddenText:" target="207" id="1647"/>
+                                    <binding destination="401" name="state" keyPath="values.ShowHiddenText" id="SHT-01-bind"/>
                                 </connections>
                             </menuItem>
                             <menuItem title="Mouse Browsing" id="NP6-Kb-gZr">
@@ -764,6 +772,20 @@ wss://[id@]example.com[:port][/bbs]</string>
                             </connections>
                         </button>
                     </toolbarItem>
+                    <toolbarItem implicitItemIdentifier="3F7A92C4-1B6D-4E8A-9C2E-5D84F0A1B7E3" label="Full to Half" paletteLabel="Full to Half" image="textformat" catalog="system" sizingBehavior="auto" id="FhT-01-item">
+                        <nil key="toolTip"/>
+                        <button key="view" verticalHuggingPriority="750" id="FhT-01-btn">
+                            <rect key="frame" x="11" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
+                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="textformat" catalog="system" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="FhT-01-cell">
+                                <behavior key="behavior" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                <font key="font" metaFont="system"/>
+                            </buttonCell>
+                            <connections>
+                                <binding destination="401" name="value" keyPath="values.FullToHalf" id="FhT-01-bind"/>
+                            </connections>
+                        </button>
+                    </toolbarItem>
                     <toolbarItem implicitItemIdentifier="665E2CFD-FAF4-4EDC-A867-5CBD55F9E2F4" label="Show Hidden" paletteLabel="Show Hidden" image="eyeglasses" catalog="system" sizingBehavior="auto" id="436">
                         <nil key="toolTip"/>
                         <button key="view" verticalHuggingPriority="750" id="434">
@@ -835,6 +857,7 @@ wss://[id@]example.com[:port][/bbs]</string>
                     <toolbarItem reference="1194"/>
                     <toolbarItem reference="234"/>
                     <toolbarItem reference="442"/>
+                    <toolbarItem reference="FhT-01-item"/>
                     <toolbarItem reference="436"/>
                     <toolbarItem reference="1188"/>
                     <toolbarItem reference="415"/>
