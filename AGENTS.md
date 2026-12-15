@@ -1,0 +1,125 @@
+# AGENTS.md — Welly 專案說明（給 Codex Agent）
+
+> 本文件供 AI agent（Codex CLI / Codex 任務）在修改本專案時閱讀，內容與
+> `CLAUDE.md` 同步維護。完成任何非 trivial 的修改後，請將學到的新知識補充到
+> 文末「Agent 備註區」，讓後續 agent 受益。
+
+## 專案概覽
+
+**Welly** 是一款 macOS 原生（Objective-C / Cocoa）的 Telnet BBS 用戶端，同時支援
+SSH 與 WebSocket 連線。主要用途是連接各級 BBS 站台（ptt、批踢踢等）。
+
+- **上游來源**：本 repo 是 `purevita` 從 [`ytang/welly`](https://github.com/ytang/welly)
+  fork 而來（origin remote: `https://github.com/purevita/welly.git`）。
+- **歷史起源**：commit 歷史可追溯到 2008-07-07，由作者 KOed 從 Google Code SVN
+  （`https://welly.googlecode.com/svn/trunk`）以 git-svn 匯入。官方網站為
+  wellybbs.com，曾上架 Mac App Store（id1521402269）。
+- **上游 issue tracker**：`github.com/ytang/welly/issues`。
+- 無 tags；分支為 `master`。
+
+## 建置與執行
+
+- 使用 **Xcode 專案** `Welly.xcodeproj`，僅一個 native target：`Welly`。
+- 沒有 command-line build 腳本、沒有 Package.swift、沒有單元測試 target。
+- 建置方式：用 Xcode 開啟 `Welly.xcodeproj`，選 `Welly` scheme 直接 Build & Run；
+  或指令列 `xcodebuild -project Welly.xcodeproj -target Welly build`（未經驗證，
+  Xcode GUI 最穩）。
+- 關鍵 build settings（見 `project.pbxproj`）：
+  - Deployment target: **macOS 10.9**；SDKROOT=macosx
+  - **ARC 已啟用**（`CLANG_ENABLE_OBJC_ARC = YES`）——程式碼不可有手動
+    retain/release
+  - `CLANG_ENABLE_MODULES = YES`、`ALWAYS_SEARCH_USER_PATHS = NO`、
+    `ONLY_ACTIVE_ARCH = YES`
+- **連結的系統 framework**：Cocoa、SystemConfiguration、Quartz、Security、Carbon、
+  AppKit、Foundation、IOKit。
+- **內嵌 framework**：`Welly/Frameworks/MMTabBarView.framework`（多分頁 tab UI），
+  執行期透過 `LD_RUNPATH_SEARCH_PATHS = @executable_path/../Frameworks` 載入。
+
+## 目錄結構
+
+```
+welly/
+├── AGENTS.md               ← 本檔（Codex agent 說明）
+├── CLAUDE.md               Claude Code agent 說明（內容與本檔同步）
+├── README.md               專案說明（含 wellybbs.com 連結、MAS badge）
+├── LICENSE                 授權條款
+├── ReleaseNotes.html       版號說明
+├── .gitignore              忽略 .DS_Store、xcworkspace、xcuserdata、build
+├── Welly.xcodeproj/        Xcode 專案定義
+└── Welly/                  所有原始碼與資源
+    ├── main.m              進入點
+    ├── Welly_Prefix.pch    前置標頭（ARC 環境下仍沿用舊式 pch）
+    ├── Info.plist          bundle 設定（URL schemes、Help Book、版本變數）
+    ├── Welly.entitlements  沙箱/權限設定
+    ├── CommonType.h/m      共用型別定義
+    ├── SynthesizeSingleton.h  單例宏
+    ├── WLNotifications.h   全域通知名稱常數
+    ├── Images.xcassets/    圖示資源
+    ├── Help/               Help Book（Info.plist 註冊 "Welly Help"）
+    ├── Frameworks/         MMTabBarView.framework
+    ├── Resources/          內嵌外部工具與資料（見下方說明）
+    ├── Base.lproj/ zh-Hans.lproj/ zh-Hant.lproj/   在地化字串與 xib
+    └── *.h/*.m             應用程式碼（前綴慣例見下）
+```
+
+### 命名慣例（重要）
+
+- **`WL*`** 前綴：Welly 應用層類別（站台管理、連線、視圖控制器等）。
+- **`YL*`** 前綴：較底層的視圖元件（如 `YLSimpleDataSource`、`YLEmoticon`、
+  `YLMarkedTextView`、`YLDataSourceProtocol`）。
+- 修改時遵循各自前綴與現有類別結構，不要混用。
+
+### 核心架構分層
+
+| 層 | 主要類別 | 職責 |
+|---|---|---|
+| Telnet 協定 | `WLTelnetProcessor` | Telnet IAC 指令解析、協定狀態機 |
+| 終端模擬 | `WLTerminal`、`WLTerminalFeeder`、`WLTerminalView`、`WLTermView`、`WLPTY` | 字元緩衝、終端機模擬、渲染 |
+| 連線 | `WLConnection`、`WLProxy`、`WLEncoder`、`WLPostDownloadDelegate` | TCP 連線、HTTP/HTTPS/SOCKS 代理、編碼、下載串流 |
+| 站台管理 | `WLSite`、`WLSitesPanelController`、`WLURLManager` | 站台資料、站台清單 UI、URL 處理（telnet/bbs/ssh scheme） |
+| 顯示效果 | `WLAnsiColorOperationManager`、`WLAsciiArtRender` | ANSI 顏色解析、ASCII 圖渲染 |
+| 位置查詢 | `IPSeeker` + `Resources/QQWry.dat` | IP 地理位置查詢（CZ8810 格式資料庫，已更新至 2024-09-25） |
+| 主介面 | `WLMainFrameController`（+`+FullScreen`、+`+TabControl` categories） | 主視窗、全螢幕、分頁控制 |
+| 編輯/輸入 | `WLComposePanelController`、`WLPreviewController` | 發文編輯、預覽 |
+| 面板 UI | `WLEmoticonsPanelController`、`WLTouchBarController`、`WLTabBarControl`/`WLTabBarDummyItem`/`WLTabView` | 表情符號、快捷列、tab 列 |
+| 滑鼠熱區 | `WLMouseHotspotHandler` 家族（`WLAuthorAreaHotspotHandler`、`WLButtonAreaHotspotHandler`、`WLClickEntryHotspotHandler`、`WLEditingCursorMoveHotspotHandler`、`WLMovingAreaHotspotHandler`、`WLIPAddrHotspotHandler`） | BBS 畫面中的可點擊熱區處理 |
+| 設定 | `WLGlobalConfig`、`DBPrefsWindowController` | 全域設定、偏好設定視窗 |
+| 提示 | `WLPopUpMessage`、`WLMessageDelegate` | 快顯訊息 |
+
+### 內嵌外部工具（`Welly/Resources/`）
+
+| 檔案 | 用途 |
+|---|---|
+| `plink` | PuTTY 的 SSH client 二進位檔，SSH 連線透過它執行 |
+| `websocat` | WebSocket↔TCP 隧道工具，供 WebSocket 型連線使用 |
+| `QQWry.dat` | IP 地理位置資料庫（供 `IPSeeker` 查詢） |
+| `Whit.aiff` | 音效資源 |
+
+修改或升級這些二進位檔時注意：它們是 vendored 進 repo 的，不是 build 產物。
+
+### URL Schemes（Info.plist 註冊）
+
+- `telnet://`、`bbs://` → Telnet 連線
+- `ssh://` → SSH 連線
+
+### 在地化
+
+`Base.lproj`（英文）、`zh-Hans.lproj`（簡體中文）、`zh-Hant.lproj`（繁體中文）。
+新增字串時三個 lproj 都要補，避免只改英文。
+
+## 修改專案注意事項
+
+1. **ARC 環境**：勿引入 MRC 風格的 retain/release 程式碼。
+2. **老式程式碼風格**：此 codebase 源自 2008 年，部分檔案使用舊式手写 accessor、
+   `SynthesizeSingleton` 巨集等；修改相鄰程式碼時保持局部一致，不做大規模重構，
+   除非使用者要求。
+3. **pbxproj 同步**：新增/刪除檔案需要同時更新 `Welly.xcodeproj/project.pbxproj`
+   （Xcode 或手動），否則 build 會漏檔。
+4. **不要 commit** 除非使用者要求。commit 訊息結尾需附：
+   `Co-Authored-By: Codex <noreply@openai.com>`
+5. 近期 commit 風格：簡短英文祈使句（如 "Update credits"、
+   "Update QQWry.dat to 2024-09-25"）。
+
+## Agent 備註區（後續 agent 請在此追加）
+
+- 2026-12-15：建立本檔（內容整理自 `CLAUDE.md`）。目前尚無其他備註。
