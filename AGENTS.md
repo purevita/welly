@@ -199,9 +199,15 @@ welly/
   孤兒條目（ObjectID 972/976/1089/64）。知識：xib 在地化 `.strings` 以 ObjectID 為 key，
   從 xib 刪物件後其條目不會自動消失，須手動清（build 不報錯，純死資料）。
   四項（B-1／B-3／B-2／C-1 含 B-4）已合併為一笔 commit（含本檔與 FEATURE_REVIEW.md）。
-  待實測：SSH 密碼登入。
-- 2026-12-16：斷電重開機後發現 login keychain 無法存取：xcodebuild 簽章報
-  "No Mac Development signing certificate found"（team VHJQ68X693），`security`
-  指令亦異常；但 12-15 的 build 產物簽章正常（TeamIdentifier 正確），推測是
-  keychain 锁定而非憑證遺失，請使用者解鎖 keychain 後簽章 build 應可恢復。
-  過渡期驗證編譯可跑 `xcodebuild ... CODE_SIGNING_ALLOWED=NO`（不簽章）。
+  SSH 密碼登入其後已實測通過（見檔末新條目）。
+- 2026-12-16：C-1 待實測項完成：使用者以 `ssh://bbs@ptt.cc` 密碼登入成功，
+  「密碼經連線送出＋raw mode pty 緩衝＋系統 ssh accept-new」新機制驗證通過。
+  C-1（含 B-4）至此全部完成。
+- 2026-12-16：簽章事實盤點（修正同日早些時候的 keychain 推測）：本專案採用
+  ad-hoc 簽章（pbxproj `CODE_SIGN_IDENTITY = "-"`，即 Xcode 的 Sign to Run Locally，
+  無開發者憑證；GUI build 產物實測 flags=0x2(adhoc)、TeamIdentifier=not set）。
+  但指令列 xcodebuild 在斷電重開機後於 CodeSign 步驟報 "No signing certificate
+  'Mac Development' found ... team VHJQ68X693"——明明設定 ad-hoc 仍去找憑證，
+  推測與 pbxproj 同時設定了 `DEVELOPMENT_TEAM` 有關（未深究，不影響 GUI build）。
+  指令列驗證請用 `xcodebuild ... CODE_SIGNING_ALLOWED=NO`（已存為核准指令），
+  產物為 linker-signed ad-hoc，本機可直接執行。

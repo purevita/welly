@@ -100,8 +100,8 @@
     （ssh 用户名来自位址本身），密码改由连线送出——pty 已被 parent 设为 raw mode（无本地 echo），
     早期送入的密码会缓存在 pty 缓冲直到 ssh 读取，不会回显。(5) 删除 `Welly/Resources/plink`
     与 pbxproj 4 处参照。xcodebuild Debug 通过。
-  - 待实测：SSH 密码登录（金钥登录路径原本就是系统 ssh，风险低；密码登录是新机制，
-    建议对真实 sshd 站台试一次）。
+  - 实测（2026-12-16）：使用者以 `ssh://bbs@ptt.cc` 密碼登入成功，
+    「密碼經連線送出＋raw mode pty 緩衝」新機制驗證通過。C-1 全部完成。
 
 - [ ] **C-2. 密码存储迁移到现代 Security API**
   - 位置：`WLConnection.m:207` `findPassword`（`SecKeychainFindGenericPassword`，已弃用但仍可用）。
