@@ -893,7 +893,13 @@ static NSString *WLConvertFullWidthToHalfWidth(NSString *s) {
     return result;
 }
 
-// instead of keyDown: aString can be NSString or NSAttributedString
+// instead of keyDown: aString can be NSString or NSAttributedString.
+// replacementRange: is deliberately ignored: this is a terminal emulator, the
+// text lives on the remote BBS, so there is no local range to replace and
+// marked text is managed by setMarkedText:. Note NSAttributedString is an
+// NSString subclass, so the FullToHalf conversion may flatten it to plain
+// characters; that is harmless because sendText:withDelay: encodes plain
+// characters only and discards attributes anyway.
 - (void)insertText:(id)aString replacementRange:(NSRange)replacementRange {
     if ([[NSUserDefaults standardUserDefaults] boolForKey:@"FullToHalf"] &&
         [aString isKindOfClass:[NSString class]])

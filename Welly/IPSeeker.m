@@ -80,6 +80,10 @@ NSString* L(NSString* key) {
         UInt32 offset = [self locateIP:ip];
         if(offset != -1) {
             loc = [self getLocationByOffset:offset];
+            // Bound the cache so a long-running session cannot grow it
+            // without limit (~2MB at 10000 entries).
+            if (m_cache.count >= 10000)
+                [m_cache removeAllObjects];
             m_cache[ipStr] = loc;
         } else
             loc = [NSString stringWithFormat:@"%@ %@", L(@"LQCountryUnknown"), L(@"LQAreaUnknown")];

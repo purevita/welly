@@ -156,3 +156,17 @@ welly/
   也有 `setOpaque:NO`，已同步改為 YES，否則進出全螢幕後問題復現。
   注意：`WLEffectView` 只是 CALayer 熱區覆層（非 NSVisualEffectView），
   視窗本身不需要透明，切勿因「熱區半透明效果」而改回 clear color。
+- 2026-12-15：全專案記憶體審查結果與兩個修正。修正：(1)
+  `WLIPAddrHotspotHandler.m` 的 IP tooltip 悬空指標——`addToolTipRect:`
+  不 retain userData，原本把 autoreleased 區域字串以 `__bridge` 登記，
+  滑鼠 hover 時 `stringForToolTip:` 會讀到已释放記憶體（use-after-free）；
+  修法為 handler 以 strong 陣列 `_tooltipStrings` 保存字串、`clear` 時清空。
+  (2) `IPSeeker.m` 的 `m_cache` 只增不减，已加上限（10000 筆時清空，约 2MB）。
+  审查確認安全（勿重複排查）：三個 repeating timer（blink/activity/scroll）
+  雖 retain target，但 `_terminalView` 是 `WLTabView` IBOutlet 的
+  all-tabs-single-instance（app 寿命），非 per-tab 洩漏；IPSeeker 以
+  NSFileHandle 随机读取、不載入 25.7MB QQWry.dat；WLTerminal/
+  WLTerminalFeeder 的 malloc grid 在 dealloc 释放且無引用環
+  （feeder 不持有 connection、WLTerminal.connection 为 weak）；
+  WLEffectView/WLGlobalConfig/DBPrefsWindowController 的 CF create
+  皆有對應 release；WLEncoder 轉換表為 static（约 384KB 一次性）。

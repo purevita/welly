@@ -16,6 +16,11 @@
 #import "IPSeeker.h"
 #import "WLEffectView.h"
 
+@interface WLIPAddrHotspotHandler () {
+    NSMutableArray *_tooltipStrings;
+}
+@end
+
 @implementation WLIPAddrHotspotHandler
 #pragma mark -
 #pragma mark Event Handler
@@ -44,6 +49,11 @@
     /* ip tooltip */
     NSRect rect = [_view rectAtRow:r column:c height:1 width:length];
     NSString *tooltip = [[IPSeeker shared] getLocation:ip];
+    // addToolTipRect: does not retain userData; keep the string alive here so
+    // the NSToolTipOwner callback never dereferences a dangling pointer.
+    if (!_tooltipStrings)
+        _tooltipStrings = [[NSMutableArray alloc] init];
+    [_tooltipStrings addObject:tooltip];
     [_view addToolTipRect:rect owner:_manager userData:(__bridge void * _Nullable)(tooltip)];
     
     NSDictionary *userInfo = [self userInfo];
@@ -123,6 +133,7 @@
     [_view removeAllToolTips];
     
     [self removeAllTrackingAreas];
+    [_tooltipStrings removeAllObjects];
 }
 
 - (BOOL)shouldUpdate {
