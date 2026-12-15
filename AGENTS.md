@@ -203,11 +203,11 @@ welly/
 - 2026-12-16：C-1 待實測項完成：使用者以 `ssh://bbs@ptt.cc` 密碼登入成功，
   「密碼經連線送出＋raw mode pty 緩衝＋系統 ssh accept-new」新機制驗證通過。
   C-1（含 B-4）至此全部完成。
-- 2026-12-16：簽章事實盤點（修正同日早些時候的 keychain 推測）：本專案採用
-  ad-hoc 簽章（pbxproj `CODE_SIGN_IDENTITY = "-"`，即 Xcode 的 Sign to Run Locally，
-  無開發者憑證；GUI build 產物實測 flags=0x2(adhoc)、TeamIdentifier=not set）。
-  但指令列 xcodebuild 在斷電重開機後於 CodeSign 步驟報 "No signing certificate
-  'Mac Development' found ... team VHJQ68X693"——明明設定 ad-hoc 仍去找憑證，
-  推測與 pbxproj 同時設定了 `DEVELOPMENT_TEAM` 有關（未深究，不影響 GUI build）。
-  指令列驗證請用 `xcodebuild ... CODE_SIGNING_ALLOWED=NO`（已存為核准指令），
-  產物為 linker-signed ad-hoc，本機可直接執行。
+- 2026-12-16：簽章問題根因與修正（取代同日早些時候的 keychain 推測）：repo 歷史上
+  pbxproj 有 `"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development"`（上游 ca8db01
+  時代遺留），在 macOS 上覆蓋通用的 `CODE_SIGN_IDENTITY = "-"`，故指令列 xcodebuild
+  會去 keychain 找 team VHJQ68X693 的真憑證，本機沒有（或斷電重開機後不可用）就報
+  "No signing certificate 'Mac Development' found"。2026-12-16 使用者在 Xcode 把
+  sdk 條件式 identity 改為 "-"（Sign to Run Locally），專案現在全 ad-hoc；一般指令列
+  build（不需要 CODE_SIGNING_ALLOWED=NO）已驗證 BUILD SUCCEEDED，產物 ad-hoc 可本機執行。
+  教訓：簽章報錯先查 sdk 條件式設定（如 `[sdk=macosx*]`），它會覆蓋通用值。
