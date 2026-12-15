@@ -634,7 +634,7 @@
 				TargetAttributes = {
 					9C769BC51F42AED20044F830 = {
 						CreatedOnToolsVersion = 8.3.3;
-						DevelopmentTeam = AALZJYW2AF;
+						DevelopmentTeam = VHJQ68X693;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -963,7 +963,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1040;
-				DEVELOPMENT_TEAM = AALZJYW2AF;
+				DEVELOPMENT_TEAM = VHJQ68X693;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Welly/Frameworks",
@@ -971,9 +971,10 @@
 				GCC_NO_COMMON_BLOCKS = NO;
 				INFOPLIST_FILE = Welly/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2025.1;
 				OTHER_CFLAGS = "-D__DUMPPACKET__";
-				PRODUCT_BUNDLE_IDENTIFIER = com.ytang.Welly;
+				PRODUCT_BUNDLE_IDENTIFIER = com.purevita.Welly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -987,7 +988,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1040;
-				DEVELOPMENT_TEAM = AALZJYW2AF;
+				DEVELOPMENT_TEAM = VHJQ68X693;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Welly/Frameworks",
@@ -995,8 +996,9 @@
 				GCC_NO_COMMON_BLOCKS = NO;
 				INFOPLIST_FILE = Welly/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2025.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ytang.Welly;
+				PRODUCT_BUNDLE_IDENTIFIER = com.purevita.Welly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
