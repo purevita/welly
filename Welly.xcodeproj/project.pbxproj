@@ -41,8 +41,6 @@
 		9C76A2751F42B6AD0044F830 /* WLSitesPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2711F42B6AD0044F830 /* WLSitesPanelController.m */; };
 		9C76A27A1F42B6CC0044F830 /* DBPrefsWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2771F42B6CC0044F830 /* DBPrefsWindowController.m */; };
 		9C76A27B1F42B6CC0044F830 /* WLContextualMenuManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2791F42B6CC0044F830 /* WLContextualMenuManager.m */; };
-		9C76A2871F42B7A30044F830 /* WLIPAddrHotspotHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2841F42B7A30044F830 /* WLIPAddrHotspotHandler.m */; };
-		9C76A2881F42B7A30044F830 /* IPSeeker.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2861F42B7A30044F830 /* IPSeeker.m */; };
 		9C76A2991F42B7B10044F830 /* WLClickEntryHotspotHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A28A1F42B7B10044F830 /* WLClickEntryHotspotHandler.m */; };
 		9C76A29A1F42B7B10044F830 /* WLMouseHotspotHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A28C1F42B7B10044F830 /* WLMouseHotspotHandler.m */; };
 		9C76A29B1F42B7B10044F830 /* WLMovingAreaHotspotHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A28E1F42B7B10044F830 /* WLMovingAreaHotspotHandler.m */; };
@@ -60,7 +58,6 @@
 		9C76A2DA1F42B8B00044F830 /* CommonType.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2D31F42B8B00044F830 /* CommonType.m */; };
 		9C76A2DB1F42B8B00044F830 /* WLIntegerArray.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2D51F42B8B00044F830 /* WLIntegerArray.m */; };
 		9C76A2DC1F42B8B00044F830 /* WLGlobalConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2D71F42B8B00044F830 /* WLGlobalConfig.m */; };
-		9C92088F1F42DFBF00A456D0 /* QQWry.dat in Resources */ = {isa = PBXBuildFile; fileRef = 9C92088B1F42DFBF00A456D0 /* QQWry.dat */; };
 		9C9208911F42DFBF00A456D0 /* Whit.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 9C92088D1F42DFBF00A456D0 /* Whit.aiff */; };
 		9CC8E72E1F42C12D00737A3E /* contextualMenuItems.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E72C1F42C12D00737A3E /* contextualMenuItems.plist */; };
 		9CC8E73B1F42C13B00737A3E /* ComposePanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E72F1F42C13B00737A3E /* ComposePanel.xib */; };
@@ -167,10 +164,6 @@
 		9C76A2771F42B6CC0044F830 /* DBPrefsWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DBPrefsWindowController.m; sourceTree = "<group>"; };
 		9C76A2781F42B6CC0044F830 /* WLContextualMenuManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLContextualMenuManager.h; sourceTree = "<group>"; };
 		9C76A2791F42B6CC0044F830 /* WLContextualMenuManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLContextualMenuManager.m; sourceTree = "<group>"; };
-		9C76A2831F42B7A30044F830 /* WLIPAddrHotspotHandler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLIPAddrHotspotHandler.h; sourceTree = "<group>"; };
-		9C76A2841F42B7A30044F830 /* WLIPAddrHotspotHandler.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLIPAddrHotspotHandler.m; sourceTree = "<group>"; };
-		9C76A2851F42B7A30044F830 /* IPSeeker.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IPSeeker.h; sourceTree = "<group>"; };
-		9C76A2861F42B7A30044F830 /* IPSeeker.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = IPSeeker.m; sourceTree = "<group>"; };
 		9C76A2891F42B7B10044F830 /* WLClickEntryHotspotHandler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLClickEntryHotspotHandler.h; sourceTree = "<group>"; };
 		9C76A28A1F42B7B10044F830 /* WLClickEntryHotspotHandler.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLClickEntryHotspotHandler.m; sourceTree = "<group>"; };
 		9C76A28B1F42B7B10044F830 /* WLMouseHotspotHandler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLMouseHotspotHandler.h; sourceTree = "<group>"; };
@@ -207,7 +200,6 @@
 		9C76A2D61F42B8B00044F830 /* WLGlobalConfig.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLGlobalConfig.h; sourceTree = "<group>"; };
 		9C76A2D71F42B8B00044F830 /* WLGlobalConfig.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLGlobalConfig.m; sourceTree = "<group>"; };
 		9C76A2D81F42B8B00044F830 /* WLNotifications.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLNotifications.h; sourceTree = "<group>"; };
-		9C92088B1F42DFBF00A456D0 /* QQWry.dat */ = {isa = PBXFileReference; lastKnownFileType = file; name = QQWry.dat; path = Resources/QQWry.dat; sourceTree = "<group>"; };
 		9C92088D1F42DFBF00A456D0 /* Whit.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; name = Whit.aiff; path = Resources/Whit.aiff; sourceTree = "<group>"; };
 		9C9871101F43193100575006 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/SitesPanel.strings"; sourceTree = "<group>"; };
 		9C9871121F43193200575006 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/SitesPanel.strings"; sourceTree = "<group>"; };
@@ -430,7 +422,6 @@
 		9C76A27D1F42B73B0044F830 /* Mouse Hotspot Handler */ = {
 			isa = PBXGroup;
 			children = (
-				9C76A2821F42B7900044F830 /* IP Seeker */,
 				9C76A2891F42B7B10044F830 /* WLClickEntryHotspotHandler.h */,
 				9C76A28A1F42B7B10044F830 /* WLClickEntryHotspotHandler.m */,
 				9C76A28B1F42B7B10044F830 /* WLMouseHotspotHandler.h */,
@@ -473,17 +464,6 @@
 			name = "Quick Look";
 			sourceTree = "<group>";
 		};
-		9C76A2821F42B7900044F830 /* IP Seeker */ = {
-			isa = PBXGroup;
-			children = (
-				9C76A2831F42B7A30044F830 /* WLIPAddrHotspotHandler.h */,
-				9C76A2841F42B7A30044F830 /* WLIPAddrHotspotHandler.m */,
-				9C76A2851F42B7A30044F830 /* IPSeeker.h */,
-				9C76A2861F42B7A30044F830 /* IPSeeker.m */,
-			);
-			name = "IP Seeker";
-			sourceTree = "<group>";
-		};
 		9C76A2CE1F42B8980044F830 /* Constant & Utilities */ = {
 			isa = PBXGroup;
 			children = (
@@ -510,7 +490,6 @@
 				9CC8E71F1F42BF8F00737A3E /* Plists */,
 				9CC8E7201F42C00500737A3E /* Strings */,
 				1005436D25620BBC000AFC25 /* websocat */,
-				9C92088B1F42DFBF00A456D0 /* QQWry.dat */,
 				9C92088D1F42DFBF00A456D0 /* Whit.aiff */,
 			);
 			name = Resources;
@@ -662,7 +641,6 @@
 				9C5C1B271F42DD1C006E170D /* Localizable.strings in Resources */,
 				9C034A221F43077500C55BA2 /* Preferences.xib in Resources */,
 				F07832BC27DBF82F00220034 /* Credits.rtf in Resources */,
-				9C92088F1F42DFBF00A456D0 /* QQWry.dat in Resources */,
 				9CC8E73C1F42C13B00737A3E /* EmoticonsPanel.xib in Resources */,
 				9C56AE301F49743C00B1D462 /* Images.xcassets in Resources */,
 				9CC8E72E1F42C12D00737A3E /* contextualMenuItems.plist in Resources */,
@@ -693,7 +671,6 @@
 				9C769D7E1F42B55A0044F830 /* WLTerminal.m in Sources */,
 				9C76A2C41F42B8380044F830 /* WLQuickLookBridge.m in Sources */,
 				10FB94A424DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.m in Sources */,
-				9C76A2871F42B7A30044F830 /* WLIPAddrHotspotHandler.m in Sources */,
 				9C0DFE651F4818B3008D5F3D /* WLTabBarDummyItem.m in Sources */,
 				9C76A2C31F42B8380044F830 /* WLPreviewController.m in Sources */,
 				9C76A2731F42B6AD0044F830 /* WLEmoticonsPanelController.m in Sources */,
@@ -725,7 +702,6 @@
 				9C76A2A01F42B7B10044F830 /* WLURLManager.m in Sources */,
 				9C76A2DB1F42B8B00044F830 /* WLIntegerArray.m in Sources */,
 				9C769BCE1F42AED20044F830 /* main.m in Sources */,
-				9C76A2881F42B7A30044F830 /* IPSeeker.m in Sources */,
 				9C76A2741F42B6AD0044F830 /* WLPostDownloadDelegate.m in Sources */,
 				9C769D801F42B55A0044F830 /* WLSite.m in Sources */,
 			);

@@ -143,11 +143,11 @@
   - 位置：`WLSitesPanelController.m:100` 内建站台 `wss://ws.ptt.cc/bbs`；`WLPTY.m:105` 以 vendored `websocat`（4MB）做隧道。
   - 结论：`wss://ws.ptt.cc/bbs` 存活（2026-12-16 使用者确认），内建站台保留、无需动作。websocat 原生化（`URLSessionWebSocketTask`）降为可选未来项，暂不排程。
 
-- [ ] **C-5. QQWry.dat 改为随取或移除（25.7MB，bundle 最大档案）**
+- [x] **C-5. QQWry.dat 改为随取或移除（25.7MB，bundle 最大档案）**（2026-12-16 完成：采 (b) 移除，于 `lite` 精简分支执行）
   - 位置：`Welly/Resources/QQWry.dat`、`IPSeeker`（CZ8810 格式，2024-09-25 版）、`WLIPAddrHotspotHandler`（IP tooltip）。
   - 问题：只为连线时显示站台 IP 地理信息，却占 bundle 体积大头。
-  - 动作（三选一）：(a) 首次使用时从网路下载并快取到 Application Support；(b) 移除整个 IP 查询功能（含 tooltip handler 与菜单相关项）；(c) 维持现状（接受体积）。
-  - 注意：`IPSeeker.m` 的 cache 已有 10000 笔上限（2026-12-15 修），若做 (a) 需保留随机读取逻辑。
+  - 结论：移除整个 IP 查询功能（含鼠标移入的高亮框）：删 `QQWry.dat`、`IPSeeker.h/.m`、`WLIPAddrHotspotHandler.h/.m`，并清理 pbxproj（含「IP Seeker」群组）、`WLMouseBehaviorManager` handler 清单、`WLEffectView` 的 IP box 方法与三语 LQ* 孤儿字符串。`isMouseActive` 保留（其他 handler 共用）。
+  - 调研依据（2026-12-16）：社群繁体重制版 `qqwry_zh-hant.dat`（github.com/nmgliangwei/qqwry，2026-12-09 版）实测：(1) 台灣位置标注为「中國–臺灣–…」，不可接受；(2) 用字虽全繁体（「臺北」43 处、「台北」0 处），但实际查询台灣 IP（168.95.192.1＝台北中华电信 dns.hinet.net、60.250.1.1＝台北中华电信，ipinfo.io 交叉验证）结果全错（显示上海教育网／新泽西 Merck），新旧两版同错——纯真库以中国 IP 为主，对台灣使用者无价值，故移除而非换档。
 
 - [x] **C-6. 右键选单盘点与清理**（2026-12-16 完成；原条目「右键选单搜索引擎项目」扩大为全右键选单盘点）
   - 位置：`WLContextualMenuManager.m`（选取选单）、`contextualMenuItems.plist`（搜索引擎项目）、各 HotspotHandler 的 `menuForEvent:`。

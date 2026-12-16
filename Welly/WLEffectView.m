@@ -49,7 +49,6 @@
 }
 
 - (void)clear {
-    [self clearIPAddrBox];
     [self clearClickEntry];
     [self clearButton];
 }
@@ -64,43 +63,6 @@
 }
 
 - (void)awakeFromNib {
-}
-
-- (void)setIPAddrBox {
-    _ipAddrLayer = [CALayer layer];
-    
-    // Set up the box
-    CGColorRef ipAddrLayerBGColor = CGColorCreateGenericRGB(0.0, 0.95, 0.95, 0.1f);
-    CGColorRef ipAddrLayerBorderColor = CGColorCreateGenericRGB(1.0, 1.0, 1.0, 1.0f);
-    _ipAddrLayer.backgroundColor = ipAddrLayerBGColor;
-    _ipAddrLayer.borderColor = ipAddrLayerBorderColor;
-    CGColorRelease(ipAddrLayerBGColor);
-    CGColorRelease(ipAddrLayerBorderColor);
-    _ipAddrLayer.borderWidth = 1.4;
-    _ipAddrLayer.cornerRadius = 6.0;
-    
-    // Insert the layer into the root layer
-    [self.layer addSublayer:_ipAddrLayer];
-}
-
-- (void)drawIPAddrBox:(NSRect)rect {
-    if (!_ipAddrLayer)
-        [self setIPAddrBox];
-    
-    rect.origin.x -= 1.0;
-    rect.origin.y -= 0.0;
-    rect.size.width += 2.0;
-    rect.size.height += 0.0;
-    
-    // Set the layer frame to the rect
-    _ipAddrLayer.frame = NSRectToCGRect(rect);
-    
-    // Set the opacity to make the layer appear
-    _ipAddrLayer.opacity = 1.0f;
-}
-
-- (void)clearIPAddrBox {
-    _ipAddrLayer.opacity = 0.0f;
 }
 
 #pragma mark Click Entry

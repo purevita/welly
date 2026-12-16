@@ -39,7 +39,6 @@ Compared with generic terminal emulators, Welly has many features specially desi
 ### In-BBS messaging
 
 - Welly notifies you about incoming messages in the macOS notification center.
-- Welly can automatically reply to messages while you are idle.
 
 ### Connections
 
@@ -56,8 +55,7 @@ We fully respect your privacy. All your data, such as your passwords, bookmarks,
 - Anti-idle keepalive now sends Telnet `IAC DO TIMING-MARK`.
 - Fixed menu item checkmark sync and enablement (Show Hidden Text, Anti Idle, Full to Half).
 - Fixed black title bar on recent macOS versions (opaque window with the standard window background).
-- Fixed a dangling pointer in IP address tooltips and bounded the IP lookup cache.
-- Updated the IP geolocation database (QQWry.dat) to 2024-09-25.
+- Removed the IP geolocation feature (IP tooltip, hover highlight box, and the bundled 25.7MB QQWry.dat database).
 
 ## Note
 

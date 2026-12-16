@@ -28,12 +28,6 @@
 "Fonts" = "Fonts";
 "Connection" = "Connection";
 
-/* IP Seeker */
-"LQIPBadFile" = "Cannot open IP data file";
-"LQCountryUnknown" = "Unknown Country";
-"LQAreaUnknown" = "Unknown Area";
-"LQIPLocation" = "IP Address: %@    Location: %@";
-
 /* Site */
 "DefaultSiteName" = "Untitled";
 

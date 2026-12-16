@@ -79,11 +79,10 @@ welly/
 | 連線 | `WLConnection`、`WLProxy`、`WLEncoder`、`WLPostDownloadDelegate` | TCP 連線、HTTP/HTTPS/SOCKS 代理、編碼、下載串流 |
 | 站台管理 | `WLSite`、`WLSitesPanelController`、`WLURLManager` | 站台資料、站台清單 UI、URL 處理（telnet/bbs/ssh scheme） |
 | 顯示效果 | `WLAnsiColorOperationManager`、`WLAsciiArtRender` | ANSI 顏色解析、ASCII 圖渲染 |
-| 位置查詢 | `IPSeeker` + `Resources/QQWry.dat` | IP 地理位置查詢（CZ8810 格式資料庫，已更新至 2024-09-25） |
 | 主介面 | `WLMainFrameController`（+`+FullScreen`、+`+TabControl` categories） | 主視窗、全螢幕、分頁控制 |
 | 編輯/輸入 | `WLComposePanelController`、`WLPreviewController` | 發文編輯、預覽 |
 | 面板 UI | `WLEmoticonsPanelController`、`WLTouchBarController`、`WLTabBarControl`/`WLTabBarDummyItem`/`WLTabView` | 表情符號、快捷列、tab 列 |
-| 滑鼠熱區 | `WLMouseHotspotHandler` 家族（`WLAuthorAreaHotspotHandler`、`WLButtonAreaHotspotHandler`、`WLClickEntryHotspotHandler`、`WLEditingCursorMoveHotspotHandler`、`WLMovingAreaHotspotHandler`、`WLIPAddrHotspotHandler`） | BBS 畫面中的可點擊熱區處理 |
+| 滑鼠熱區 | `WLMouseHotspotHandler` 家族（`WLAuthorAreaHotspotHandler`、`WLButtonAreaHotspotHandler`、`WLClickEntryHotspotHandler`、`WLEditingCursorMoveHotspotHandler`、`WLMovingAreaHotspotHandler`） | BBS 畫面中的可點擊熱區處理 |
 | 設定 | `WLGlobalConfig`、`DBPrefsWindowController` | 全域設定、偏好設定視窗 |
 | 提示 | `WLPopUpMessage`、`WLMessageDelegate` | 快顯訊息 |
 
@@ -93,7 +92,6 @@ welly/
 |---|---|
 | `plink` | PuTTY 的 SSH client 二進位檔，SSH 連線透過它執行 |
 | `websocat` | WebSocket↔TCP 隧道工具，供 WebSocket 型連線使用 |
-| `QQWry.dat` | IP 地理位置資料庫（供 `IPSeeker` 查詢） |
 | `Whit.aiff` | 音效資源 |
 
 修改或升級這些二進位檔時注意：它們是 vendored 進 repo 的，不是 build 產物。
@@ -251,3 +249,14 @@ welly/
   `WLAuthorAreaHotspotHandler.m`，個別 cherry-pick 會衝突，建議整段撈回。
   退回後已驗證 xcodebuild Debug BUILD SUCCEEDED。黑名單「右鍵作者沒反應」
   問題仍未解決，恢復開發時請先讀分支上的 HANDOFF.md。
+- 2026-12-16：建立 `lite` 精簡分支（自 master 435eb87＝C-6 commit 之後分出），
+  並移除整個 IP 地理位置顯示功能（C-5 采 (b)，使用者決定）：刪 `QQWry.dat`
+  （25.7MB）、`IPSeeker.h/.m`、`WLIPAddrHotspotHandler.h/.m`；
+  `WLMouseBehaviorManager` handler 清單與 import、`WLTerminalView` 的 IPSeeker
+  import、`WLEffectView` 的 `_ipAddrLayer`／`setIPAddrBox`／`drawIPAddrBox:`／
+  `clearIPAddrBox`（滑鼠移入的高亮框）、pbxproj 16 行參照（含「IP Seeker」
+  群組整塊與父群組參照行）、三語 Localizable 的 4 個 LQ* 孤兒鍵全部清除。
+  `isMouseActive` 保留（其他三個 handler 共用）。移除依據：社群繁體版
+  qqwry_zh-hant.dat 實測標註「中國–臺灣–…」且台灣 IP 資料全錯（詳見
+  FEATURE_REVIEW C-5）。README「Changes in this fork」同步更新（移除 IP 相關
+  兩條舊記載、新增移除項目；並清掉 B-2 移除 Auto Reply 後殘留的過時叙述）。

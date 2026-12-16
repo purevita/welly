@@ -17,7 +17,6 @@
 #import "WLContextualMenuManager.h"
 #import "WLPreviewController.h"
 #import "WLIntegerArray.h"
-#import "IPSeeker.h"
 #import "WLURLManager.h"
 #import "WLPopUpMessage.h"
 #import "WLAnsiColorOperationManager.h"

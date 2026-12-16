@@ -7,7 +7,6 @@
 //
 
 #import "WLMouseBehaviorManager.h"
-#import "WLIPAddrHotspotHandler.h"
 #import "WLMovingAreaHotspotHandler.h"
 #import "WLClickEntryHotspotHandler.h"
 #import "WLButtonAreaHotspotHandler.h"
@@ -50,7 +49,6 @@ const float WLHorizontalScrollReactivateTimeInteval = 1.0;
         _view = view;
         
         _handlers = [[NSMutableArray alloc] initWithObjects:
-                     [[WLIPAddrHotspotHandler alloc] initWithManager:self],
                      [[WLClickEntryHotspotHandler alloc] initWithManager:self],
                      [[WLButtonAreaHotspotHandler alloc] initWithManager:self],
                      [[WLMovingAreaHotspotHandler alloc] initWithManager:self],

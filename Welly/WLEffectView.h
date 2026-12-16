@@ -16,7 +16,6 @@
 @interface WLEffectView : NSView {
     IBOutlet WLTerminalView *_mainView;
     
-    CALayer *_ipAddrLayer;
     CALayer *_clickEntryLayer;
     CALayer *_popUpLayer;
     CALayer *_buttonLayer;
@@ -27,10 +26,6 @@
     CGColorRef _popUpLayerTextColor;
     CGFontRef _popUpLayerTextFont;
 }
-
-// for ip seeker
-- (void)drawIPAddrBox:(NSRect)rect;
-- (void)clearIPAddrBox;
 
 // for post view
 - (void)drawClickEntry:(NSRect)rect;
