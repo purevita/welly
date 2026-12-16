@@ -221,3 +221,33 @@ welly/
   MACOSX_DEPLOYMENT_TARGET 實為 26.6（10.9 僅 project 層），故 C-3
   （UNUserNotificationCenter 需 10.14）與 D-3（dark mode）無需再升 deployment target。
   待實測：舊密碼讀取、站台面板存密碼→重連自動登入。
+- 2026-12-16：C-6 右键选单盘点与清理（含代码变更）：
+  (1) 移除 Search in Spotlight——`WLContextualMenuManager.m` 删选单项目、
+  `spotlight:` 方法与 `#import "Carbon/Carbon.h"`（Carbon 仅用于私有 API
+  HISearchWindowShow），三语 Localizable.strings 同步删字串。
+  (2) `contextualMenuItems.plist` 搜索引擎仅留 Google/Bing：Base／zh-Hans 删
+  DuckDuckGo；zh-Hant 删 DuckDuckGo／0rz.tw／tinyurl.com，三份对齐
+  （0rz.tw 是原作者 2009 年为 Maple BBS 加的，见 7720afd）。
+  (3) 右键派发链（重要知识）：`WLTerminalView.menuForEvent:` 未连线回 nil；
+  **有选取文字时由 WLContextualMenuManager 选取选单独占**（热区选单不会出现）；
+  无选取时 `WLMouseBehaviorManager.menuForEvent:` 依 active／background
+  tracking area 找 handler 的 `menuForEvent:`；所有热区受站台层
+  `shouldEnableMouse` 控制；分页 tab 列（MMTabBarView）无右键选单。
+  (4) 作者热区选单／Author mode 维持现状（使用者决定）：git 考古确认
+  原作者 KOed 2009-02-16 加入（cf7c437／8af411b），2009-03-03 刻意对
+  Maple BBS 停用（7720afd「disable the author area for Maple BBS」，
+  WLMaple guard 源头）——在 PTT 上选单与点击均为死代码，勿再重复排查。
+  (5) 文章条目热区（WLClickEntryHotspotHandler）侦测用 2009 年各站台
+  硬编码 magic numbers（代码自注 TODO: fix magic numbers），现代 PTT 排版
+  大概率失效；与「作者热区失效」同根因，未来若修建议整并「热区侦测
+  现代化」工作项。
+- 2026-12-16：D-9 黑名單功能已**擱置**：應使用者要求，master 以
+  `git reset --hard 5be3c0d` 退回黑名單引入之前。黑名單 4 筆 commit
+  （3ff6fc5 WLBlacklist 管理器、8cc3f4a 偏好設定位置選擇、3607290 右鍵選單＋
+  推文熱區、6817e92 變暗渲染＋開關 UI）與後續 3 筆——98e78df（C-2 實測註記）、
+  fc43cc6（移除 Maple guard）、efed013（HANDOFF.md）——一併退回，全部保存在
+  本地分支 `blacklist-feature`（HEAD=efed013，未推送）。恢復方式：由該分支
+  merge 或 cherry-pick；注意 fc43cc6 與黑名單 commit 改到同一檔案
+  `WLAuthorAreaHotspotHandler.m`，個別 cherry-pick 會衝突，建議整段撈回。
+  退回後已驗證 xcodebuild Debug BUILD SUCCEEDED。黑名單「右鍵作者沒反應」
+  問題仍未解決，恢復開發時請先讀分支上的 HANDOFF.md。

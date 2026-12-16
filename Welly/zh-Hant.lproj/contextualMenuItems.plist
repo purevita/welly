@@ -14,23 +14,5 @@
 		<key>URL Format</key>
 		<string>https://www.bing.com/search?q=%@</string>
 	</dict>
-	<dict>
-		<key>Title Format</key>
-		<string>在 DuckDuckGo 中搜尋 %@</string>
-		<key>URL Format</key>
-		<string>https://duckduckgo.com/?q=%@</string>
-	</dict>
-	<dict>
-		<key>Title Format</key>
-		<string>0rz.tw/%@</string>
-		<key>URL Format</key>
-		<string>http://0rz.tw/%@</string>
-	</dict>
-	<dict>
-		<key>Title Format</key>
-		<string>tinyurl.com/%@</string>
-		<key>URL Format</key>
-		<string>http://tinyurl.com/%@</string>
-	</dict>
 </array>
 </plist>

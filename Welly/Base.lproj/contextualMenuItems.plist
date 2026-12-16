@@ -14,11 +14,5 @@
 		<key>URL Format</key>
 		<string>https://www.bing.com/search?q=%@</string>
 	</dict>
-	<dict>
-		<key>Title Format</key>
-		<string>Search %@ in DuckDuckGo</string>
-		<key>URL Format</key>
-		<string>https://duckduckgo.com/?q=%@</string>
-	</dict>
 </array>
 </plist>

@@ -10,7 +10,6 @@
 #import "WLContextualMenuManager.h"
 #import "WLEmoticonsPanelController.h"
 #import "SynthesizeSingleton.h"
-#import "Carbon/Carbon.h"
 #ifdef DEBUG
 #import "WLEncoder.h"
 #endif
@@ -87,10 +86,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLContextualMenuManager)
     }
     
     if (selectedString.length > 0) {
-        
-        [menu addItemWithTitle:NSLocalizedString(@"Search in Spotlight", @"Menu")
-                        action:@selector(spotlight:)
-                 keyEquivalent:@""];
         
         [menu addItemWithTitle:NSLocalizedString(@"Look Up in Dictionary", @"Menu")
                         action:@selector(lookupDictionary:)
@@ -172,11 +167,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLContextualMenuManager)
         }
     }
     [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:u]];
-}
-
-+ (void)spotlight:(id)sender {
-    NSString *u = [sender representedObject];
-    HISearchWindowShow((__bridge CFStringRef)u, kNilOptions);
 }
 
 + (void)lookupDictionary:(id)sender {

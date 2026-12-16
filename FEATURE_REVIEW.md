@@ -16,15 +16,15 @@
 
 > 彙整所有待實機驗證的項目，完成後打勾並註記日期。
 
-- [ ] **C-2 Keychain 迁移**（commit 9db107f）
-  - [ ] 迁移前储存的旧密码仍可读（连线自动登录成功）
-  - [ ] 站台面板存密码 → 重连自动登录成功
-  - [ ] 砍掉站台密码 → 连线时不再送出密码
-- [ ] **四項移除／重構回归确认**（commit 44694f4）
+- [x] **C-2 Keychain 迁移**（commit 9db107f）（2026-12-16 三项全数实测通过）
+  - [x] 迁移前储存的旧密码仍可读（连线自动登录成功）
+  - [x] 站台面板存密码 → 重连自动登录成功
+  - [x] 砍掉站台密码 → 连线时不再送出密码
+- [x] **四項移除／重構回归确认**（commit 44694f4）（2026-12-16 全数确认）
   - [x] C-1：`ssh://bbs@ptt.cc` 密码登录成功（2026-12-16 已测）
-  - [ ] B-1：偏好设置 General 面板已无 Default Telnet/SSH Client
-  - [ ] B-2：站台编辑与菜单已无 Auto Reply；未聚焦时新讯息通知与 Dock badge 仍出现
-  - [ ] B-3：Help 菜单已消失
+  - [x] B-1：偏好设置 General 面板已无 Default Telnet/SSH Client
+  - [x] B-2：站台编辑与菜单已无 Auto Reply；未聚焦时新讯息通知与 Dock badge 仍出现
+  - [x] B-3：Help 菜单已消失
 
 ---
 
@@ -139,10 +139,9 @@
     （2026-12-16 更正：Welly target 層實為 26.6，10.9 只是 project 層遺留值；此前置已滿足，可直接做。）
   - 动作：改用 `UNUserNotificationCenter`；沙箱下需加 `com.apple.security.personal-information` 不适用，通知无需特殊 entitlement，但需 app 有正式 bundle id 与签名才会显示（目前 fork 已改 dev team/bundle id，见 commit 9c3f016）。
 
-- [ ] **C-4. WebSocket：实测内建站台，并评估拿掉 websocat**
+- [x] **C-4. WebSocket：实测内建站台，并评估拿掉 websocat**（2026-12-16 完成）
   - 位置：`WLSitesPanelController.m:100` 内建站台 `wss://ws.ptt.cc/bbs`；`WLPTY.m:105` 以 vendored `websocat`（4MB）做隧道。
-  - 动作：先实测该站台是否仍可连线；废站则移除或替换内建站台。
-  - 中期选项：改用原生 `URLSessionWebSocketTask` 实作 WS 传输，可移除 websocat 与对应的 PTY 分支；工作量中等，非必要可延后。
+  - 结论：`wss://ws.ptt.cc/bbs` 存活（2026-12-16 使用者确认），内建站台保留、无需动作。websocat 原生化（`URLSessionWebSocketTask`）降为可选未来项，暂不排程。
 
 - [ ] **C-5. QQWry.dat 改为随取或移除（25.7MB，bundle 最大档案）**
   - 位置：`Welly/Resources/QQWry.dat`、`IPSeeker`（CZ8810 格式，2024-09-25 版）、`WLIPAddrHotspotHandler`（IP tooltip）。
@@ -150,9 +149,9 @@
   - 动作（三选一）：(a) 首次使用时从网路下载并快取到 Application Support；(b) 移除整个 IP 查询功能（含 tooltip handler 与菜单相关项）；(c) 维持现状（接受体积）。
   - 注意：`IPSeeker.m` 的 cache 已有 10000 笔上限（2026-12-15 修），若做 (a) 需保留随机读取逻辑。
 
-- [ ] **C-6.（小型）右键选单搜索引擎项目**
-  - 位置：`contextualMenuItems.plist`（Google/Bing/DuckDuckGo）。
-  - 结论：功能正常、用户可自定义 plist 内容，保留；仅注意 Google 项目在新版 macOS 上若被追踪权限挡下不影响开启浏览器行为。无需动作，除非用户反映。
+- [x] **C-6. 右键选单盘点与清理**（2026-12-16 完成；原条目「右键选单搜索引擎项目」扩大为全右键选单盘点）
+  - 位置：`WLContextualMenuManager.m`（选取选单）、`contextualMenuItems.plist`（搜索引擎项目）、各 HotspotHandler 的 `menuForEvent:`。
+  - 结论：(1) 移除 Search in Spotlight（Carbon 私有 API `HISearchWindowShow`，含 Carbon import 与三语字串）；(2) 搜索引擎仅保留 Google/Bing——删 DuckDuckGo，并删 zh-Hant 独有的 0rz.tw／tinyurl.com，三份 plist 对齐；(3) 其余右键选单保留：选取选单（URL／Copy／字典／Save as Emoticon／搜索引擎）、文章条目热区（Download post／同主题首末篇／同主题阅读）、空白背景热区（Home／End／Quit Mode）、URL 热区（Copy URL／Open in Browser）；(4) 作者热区选单维持现状（使用者决定）——git 考古：原作者 KOed 2009-02-16 加入（cf7c437／8af411b），2009-03-03 刻意对 Maple BBS 停用（7720afd，WLMaple guard 源头），故选单与点击作者模式在 PTT 上均为死代码；(5) 文章条目热区侦测用 2009 年硬编码 magic numbers（代码自注 `TODO: fix magic numbers`），现代 PTT 排版大概率失效，与「作者热区失效」问题同根因，未来建议整并「热区侦测现代化」处理。
 
 ---
 
