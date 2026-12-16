@@ -103,14 +103,24 @@
   - 实测（2026-12-16）：使用者以 `ssh://bbs@ptt.cc` 密碼登入成功，
     「密碼經連線送出＋raw mode pty 緩衝」新機制驗證通過。C-1 全部完成。
 
-- [ ] **C-2. 密码存储迁移到现代 Security API**
+- [x] **C-2. 密码存储迁移到现代 Security API**（2026-12-16 完成）
   - 位置：`WLConnection.m:207` `findPassword`（`SecKeychainFindGenericPassword`，已弃用但仍可用）。
   - 动作：迁到 `SecItemCopyMatching`（`kSecClassGenericPassword`），service/account 命名沿用现行约定以相容旧资料；写密码处同步改 `SecItemAdd`／`SecItemUpdate`。
   - 注意：确认站台面板存密码的程式路径一并迁移（搜 `SecKeychain` 全部呼叫点）。
+  - 结论：全专案仅两处呼叫点，皆已迁移——(1) `WLConnection.m` `findPassword` 改
+    `SecItemCopyMatching`（`kSecReturnData` 取回 CFData、`__bridge_transfer` 交 ARC，
+    免手动释放）；(2) `WLSitesPanelController.m` `confirmPassword:` 改
+    「`SecItemDelete`(query) → 密码非空时 `SecItemAdd`」，保留原本先删后加语义。
+    service="Welly"、account=站台位址约定不变，旧存密码免迁移直接可读；密码以
+    UTF-8 CFData 储存，>60 bytes 私钥 heuristic（`hasPrivateKey`／`generateIdentityFile`）
+    不受影响。全专案已无 `SecKeychain` 呼叫，10.10 起的 deprecated 警告随之消失。
+    xcodebuild Debug 通过。
+  - 待实测：旧密码读取、站台面板存密码→重连自动登录、砍密码不再送出。
 
 - [ ] **C-3. 通知迁移到 UserNotifications framework**
   - 位置：`WLUserNotificationCenterDelegate`（`NSUserNotificationCenter`，已弃用）、`Whit.aiff` 音效与 Dock bounce 设定（`WLGlobalConfig.shouldRepeatBounce`）。
   - 前置：deployment target 目前 10.9，`UNUserNotificationCenter` 需 10.14。**建议先升 deployment target 到 10.14+**（`project.pbxproj` 的 `MACOSX_DEPLOYMENT_TARGET`），顺带解锁 dark mode API（见 D-3）。
+    （2026-12-16 更正：Welly target 層實為 26.6，10.9 只是 project 層遺留值；此前置已滿足，可直接做。）
   - 动作：改用 `UNUserNotificationCenter`；沙箱下需加 `com.apple.security.personal-information` 不适用，通知无需特殊 entitlement，但需 app 有正式 bundle id 与签名才会显示（目前 fork 已改 dev team/bundle id，见 commit 9c3f016）。
 
 - [ ] **C-4. WebSocket：实测内建站台，并评估拿掉 websocat**
@@ -169,6 +179,8 @@
 > 2026-12-16：断電後復核工作區完整（xcodebuild Debug 通過），並補兩處 B-2 殘留
 > （`WLConnection.m` 過時注釋、zh 語系 xib 在地化 `.strings` 的孤兒條目）；
 > 四項已合併為一笔 commit。
+> 2026-12-16：C-2 完成（`SecKeychain*`→`SecItem*`，兩檔四呼叫點）；另查明 Welly target 層
+> `MACOSX_DEPLOYMENT_TARGET` 實為 26.6（10.9 僅 project 層），C-3 前置已滿足。
 
 注意：xib 为手工编辑的高风险档，每动一个 xib 后务必单独 build 验证。
 

@@ -188,22 +188,22 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLSitesPanelController)
 
 - (IBAction)confirmPassword:(id)sender {
     [_passwordPanel endEditingFor:nil];
-    const char *service = "Welly";
-    const char *account = _siteAddressField.stringValue.UTF8String;
-    SecKeychainItemRef itemRef;
-    if (!SecKeychainFindGenericPassword(nil,
-                                        (UInt32)strlen(service), service,
-                                        (UInt32)strlen(account), account,
-                                        nil, nil,
-                                        &itemRef))
-        SecKeychainItemDelete(itemRef);
-    const char *pass = _passwordField.stringValue.UTF8String;
-    if (*pass) {
-        SecKeychainAddGenericPassword(nil,
-                                      (UInt32)strlen(service), service,
-                                      (UInt32)strlen(account), account,
-                                      (UInt32)strlen(pass), pass,
-                                      nil);
+    NSString *account = _siteAddressField.stringValue;
+    NSDictionary *query = @{
+        (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+        (__bridge id)kSecAttrService: @"Welly",
+        (__bridge id)kSecAttrAccount: account
+    };
+    SecItemDelete((__bridge CFDictionaryRef)query);
+    NSString *password = _passwordField.stringValue;
+    if ([password length] > 0) {
+        NSDictionary *attributes = @{
+            (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+            (__bridge id)kSecAttrService: @"Welly",
+            (__bridge id)kSecAttrAccount: account,
+            (__bridge id)kSecValueData: [password dataUsingEncoding:NSUTF8StringEncoding]
+        };
+        SecItemAdd((__bridge CFDictionaryRef)attributes, NULL);
     }
     _passwordField.stringValue = @"";
     [NSApp endSheet:_passwordPanel];

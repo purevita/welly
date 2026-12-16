@@ -203,20 +203,17 @@
 #pragma mark -
 #pragma mark Auto login
 - (void)findPassword {
-    const char *service = "Welly";
-    const char *account = _site.address.UTF8String;
-    UInt32 len = 0;
-    void *pass = 0;
-    
-    OSStatus status = SecKeychainFindGenericPassword(nil,
-                                                     (UInt32)strlen(service), service,
-                                                     (UInt32)strlen(account), account,
-                                                     &len, &pass,
-                                                     nil);
-    
-    if (status == noErr) {
-        _password = [NSData dataWithBytes:pass length:len];
-        SecKeychainItemFreeContent(nil, pass);
+    NSDictionary *query = @{
+        (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+        (__bridge id)kSecAttrService: @"Welly",
+        (__bridge id)kSecAttrAccount: _site.address,
+        (__bridge id)kSecReturnData: (__bridge id)kCFBooleanTrue,
+        (__bridge id)kSecMatchLimit: (__bridge id)kSecMatchLimitOne
+    };
+    CFTypeRef result = NULL;
+    OSStatus status = SecItemCopyMatching((__bridge CFDictionaryRef)query, &result);
+    if (status == noErr && result != NULL) {
+        _password = (__bridge_transfer NSData *)result;
     } else {
         _password = nil;
     }

@@ -25,7 +25,8 @@ SSH 與 WebSocket 連線。主要用途是連接各級 BBS 站台（ptt、批踢
   或指令列 `xcodebuild -project Welly.xcodeproj -target Welly build`（未經驗證，
   Xcode GUI 最穩）。
 - 關鍵 build settings（見 `project.pbxproj`）：
-  - Deployment target: **macOS 10.9**；SDKROOT=macosx
+  - Deployment target: **project 層 10.9、Welly target 層 26.6**（target 層優先、
+    commit 9c3f016 所改；本檔舊述「10.9」僅指 project 層）；SDKROOT=macosx
   - **ARC 已啟用**（`CLANG_ENABLE_OBJC_ARC = YES`）——程式碼不可有手動
     retain/release
   - `CLANG_ENABLE_MODULES = YES`、`ALWAYS_SEARCH_USER_PATHS = NO`、
@@ -211,3 +212,12 @@ welly/
   sdk 條件式 identity 改為 "-"（Sign to Run Locally），專案現在全 ad-hoc；一般指令列
   build（不需要 CODE_SIGNING_ALLOWED=NO）已驗證 BUILD SUCCEEDED，產物 ad-hoc 可本機執行。
   教訓：簽章報錯先查 sdk 條件式設定（如 `[sdk=macosx*]`），它會覆蓋通用值。
+- 2026-12-16：完成 FEATURE_REVIEW C-2（Keychain 迁移）：`WLConnection.m` `findPassword`
+  與 `WLSitesPanelController.m` `confirmPassword:` 的 4 個 `SecKeychain*` 呼叫全改
+  `SecItemCopyMatching`／`SecItemDelete`／`SecItemAdd`。要點：service="Welly"、
+  account=站台位址的約定不變，舊密碼免迁移；密碼以 UTF-8 CFData 儲存（>60 bytes
+  私鍵 heuristic 保留）；`SecItem*` 系 10.6+ 可用，且經 pch 的 Cocoa+Carbon 鏈即有
+  宣告，無需額外 import Security。另更正本檔舊述：Welly target 層
+  MACOSX_DEPLOYMENT_TARGET 實為 26.6（10.9 僅 project 層），故 C-3
+  （UNUserNotificationCenter 需 10.14）與 D-3（dark mode）無需再升 deployment target。
+  待實測：舊密碼讀取、站台面板存密碼→重連自動登入。
