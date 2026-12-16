@@ -15,7 +15,6 @@
 
 // Panel Controllers
 #import "WLSitesPanelController.h"
-#import "WLEmoticonsPanelController.h"
 #import "WLComposePanelController.h"
 #import "WLPostDownloadDelegate.h"
 #import "DBPrefsWindowController.h"
@@ -386,10 +385,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
     WLSite *site = _tabView.frontMostConnection.site;
     [[WLSitesPanelController sharedInstance] openSitesPanelInWindow:_mainWindow 
                                                          andAddSite:site];
-}
-
-- (IBAction)openEmoticonsPanel:(id)sender {
-    [[WLEmoticonsPanelController sharedInstance] openEmoticonsPanel];
 }
 
 // Open compose panel

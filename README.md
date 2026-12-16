@@ -22,14 +22,12 @@ Compared with generic terminal emulators, Welly has many features specially desi
 - Welly supports macOS native full-screen mode and Dark Mode.
 - Welly supports the Touch Bar on the MacBook Pro.
 - Welly can show hidden texts, such as black text on a black background.
-- Welly can tell you where an IP address resides.
 
 ### Composing
 
 - You can write articles in rich text, which supports colors, spell-checking, and undo/redo operations.
 - If you paste some rich text, Welly can automatically wrap long lines or convert the colors to ANSI escape sequences, so you don't have to memorize them.
 - Welly can warn you if you accidentally hit "paste" while not in the composing screen.
-- You can save and reuse your favorite emoticons.
 
 ### Attachments
 
@@ -47,7 +45,7 @@ Compared with generic terminal emulators, Welly has many features specially desi
 
 ## Privacy Policy
 
-We fully respect your privacy. All your data, such as your passwords, bookmarks, and emoticons, are stored locally. Welly, as a BBS client, does not collect any information. However, if you use Welly to connect to a BBS site, you are subject to that BBS site's privacy policy.
+We fully respect your privacy. All your data, such as your passwords and bookmarks, are stored locally. Welly, as a BBS client, does not collect any information. However, if you use Welly to connect to a BBS site, you are subject to that BBS site's privacy policy.
 
 ## Changes in this fork
 
@@ -56,6 +54,7 @@ We fully respect your privacy. All your data, such as your passwords, bookmarks,
 - Fixed menu item checkmark sync and enablement (Show Hidden Text, Anti Idle, Full to Half).
 - Fixed black title bar on recent macOS versions (opaque window with the standard window background).
 - Removed the IP geolocation feature (IP tooltip, hover highlight box, and the bundled 25.7MB QQWry.dat database).
+- Removed the emoticon feature (emoticons panel, menu/toolbar/Touch Bar entries, and the "Save as Emoticon" contextual menu item).
 
 ## Note
 

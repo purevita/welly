@@ -264,3 +264,18 @@ welly/
   文件——分支目的（推出精簡功能版本的 Welly）、已完成工作總結、目前狀態、
   下一步候選、知識陷阱速查。注意：與 `blacklist-feature` 分支上的
   HANDOFF.md（黑名單／作者熱區診斷）為不同內容的檔案，勿混淆。
+- 2026-12-16：`lite` 分支移除表情符號功能（工作區完成、未 commit，
+  xcodebuild Debug BUILD SUCCEEDED）。刪除：`WLEmoticonsPanelController.h/.m`、
+  `YLEmoticon.h/.m`、`EmoticonsPanel.xib`（Base）與 zh-Hans/zh-Hant 的
+  `EmoticonsPanel.strings`。修改：`WLContextualMenuManager.m`（刪右鍵選單
+  「Save as Emoticon」項目與 `saveAsEmoticon:` 方法）、`WLMainFrameController`
+  （刪 `openEmoticonsPanel:`）、`WLTouchBarController`（刪 `_emoticonsPanelButton`
+  outlet、自 `_composePostItems` 移除）、`MainMenu.xib`（刪選單項目 id=836、
+  工具列項目 id=831＋defaultToolbarItems reference、Touch Bar item
+  tIq-8J-cv6、outlet 連接）、三語 `Localizable.strings` 的 "Save as Emoticon"、
+  Hans/Hant `MainMenu.strings` 的 831/836 孤兒條目、pbxproj 全部參照。
+  知識：(1) 表情符號儲存 key 為 NSUserDefaults `Emoticons`，移除後舊資料
+  殘留無害、未清除；(2) `Credits.rtf` 三語隱私聲明仍提及 emoticons，屬歷史
+  文件叙述，刻意不改；(3) 順帶修正 README 遺漏——C-5 移除 IP 功能時
+  Features 清單的 "Welly can tell you where an IP address resides." 一行
+  未刪，本次一併移除。

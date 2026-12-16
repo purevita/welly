@@ -28,7 +28,6 @@ NS_ASSUME_NONNULL_BEGIN
     IBOutlet NSTouchBarItem *_markModeButton;
     IBOutlet NSTouchBarItem *_authorModeButton;
     IBOutlet NSTouchBarItem *_titleModeButton;
-    IBOutlet NSTouchBarItem *_emoticonsPanelButton;
     IBOutlet NSTouchBarItem *_postDownloadPanelButton;
     IBOutlet NSTouchBarItem *_composePanelButton;
 }

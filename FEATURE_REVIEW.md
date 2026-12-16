@@ -42,7 +42,8 @@
 - [x] 鼠标热区与 URL 处理
   - `WLURLManager`（URL Mode、上下页切换）、Quick Look（`WLQuickLookBridge`）、各 HotspotHandler（Author/Thread/Mark/Title 模式、ClickEntry、MovingArea、IPAddr、EditingCursorMove）。Welly 区别于普通 terminal 的招牌。
 - [x] BBS 发文工作流
-  - Emoticons 面板、Super Writer（`WLComposePanelController`）、Super Download（`WLPostDownloadDelegate`）、发文危险确认（Confirm on dangerous posting）。
+  - Super Writer（`WLComposePanelController`）、Super Download（`WLPostDownloadDelegate`）、发文危险确认（Confirm on dangerous posting）。
+  - 2026-12-16（lite 分支）：Emoticons 面板已随精简计划移除（含右键选单「Save as Emoticon」），不再属于保留功能。
 - [x] 显示效果与杂项开关
   - `WLAsciiArtRender`（特殊符号渲染）、Show Hidden Text、Anti Idle（IAC DO TIMING-MARK）、Full to Half（2026-12-15 新增）、字体大小／中英字体／ANSI 16 色调色盘、Subpixel 平滑字体。
 - [x] 代理支援

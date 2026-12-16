@@ -8,7 +8,6 @@
 //  new interface, by boost @ 9#
 
 #import "WLContextualMenuManager.h"
-#import "WLEmoticonsPanelController.h"
 #import "SynthesizeSingleton.h"
 #ifdef DEBUG
 #import "WLEncoder.h"
@@ -112,10 +111,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLContextualMenuManager)
             [menu addItem:item];
         }
         
-        [menu addItemWithTitle:NSLocalizedString(@"Save as Emoticon", @"Menu")
-                        action:@selector(saveAsEmoticon:)
-                 keyEquivalent:@""];
-        
         if ([WLContextualMenuManager sharedInstance].openURLItemArray.count > 0) {
             // User customized menu items
             [menu addItem:[NSMenuItem separatorItem]];
@@ -175,11 +170,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLContextualMenuManager)
     [spb declareTypes:@[NSStringPboardType] owner:self];
     [spb setString:u forType:NSStringPboardType];
     NSPerformService(@"Look Up in Dictionary", spb);
-}
-
-+ (void)saveAsEmoticon:(id)sender {
-    NSString *s = [sender representedObject];
-    [[WLEmoticonsPanelController sharedInstance] addEmoticonFromString:s];
 }
 
 @end

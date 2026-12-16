@@ -173,11 +173,6 @@
                                     <action selector="openComposePanel:" target="207" id="1638"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Emoticons..." keyEquivalent="e" id="836">
-                                <connections>
-                                    <action selector="openEmoticonsPanel:" target="207" id="1636"/>
-                                </connections>
-                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>
@@ -588,20 +583,6 @@
                                 </button>
                             </viewController>
                         </touchBarItem>
-                        <touchBarItem id="tIq-8J-cv6">
-                            <viewController key="viewController" id="Rep-gK-s7Q">
-                                <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="P5z-ea-TNs">
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="push" bezelStyle="rounded" image="smiley" catalog="system" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="9zI-6C-77r">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="openEmoticonsPanel:" target="207" id="e5n-yd-zqT"/>
-                                    </connections>
-                                </button>
-                            </viewController>
-                        </touchBarItem>
                         <touchBarItem id="GYQ-Yq-NL4">
                             <viewController key="viewController" id="E6j-Us-Oal">
                                 <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="FbA-Z4-3ce">
@@ -699,20 +680,6 @@ wss://[id@]example.com[:port][/bbs]</string>
                     </toolbarItem>
                     <toolbarItem implicitItemIdentifier="NSToolbarSpaceItem" id="236"/>
                     <toolbarItem implicitItemIdentifier="NSToolbarFlexibleSpaceItem" id="237"/>
-                    <toolbarItem implicitItemIdentifier="DC4B72A9-7BA2-406A-8B68-E8EBF9D918AE" label="Emoticons" paletteLabel="Emoticons" image="face.smiling" catalog="system" sizingBehavior="auto" id="831">
-                        <nil key="toolTip"/>
-                        <button key="view" verticalHuggingPriority="750" id="829">
-                            <rect key="frame" x="15" y="14" width="27" height="23"/>
-                            <autoresizingMask key="autoresizingMask"/>
-                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="face.smiling" catalog="system" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="830">
-                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                <font key="font" metaFont="system"/>
-                            </buttonCell>
-                        </button>
-                        <connections>
-                            <action selector="openEmoticonsPanel:" target="207" id="1637"/>
-                        </connections>
-                    </toolbarItem>
                     <toolbarItem implicitItemIdentifier="7BB02DC8-443E-4253-A65F-3ADDC3C94613" label="Full Text" paletteLabel="Full Text" image="arrow.down.circle" catalog="system" sizingBehavior="auto" id="1129">
                         <nil key="toolTip"/>
                         <button key="view" verticalHuggingPriority="750" id="1127">
@@ -821,7 +788,6 @@ wss://[id@]example.com[:port][/bbs]</string>
                     <toolbarItem reference="419"/>
                     <toolbarItem reference="257"/>
                     <toolbarItem reference="422"/>
-                    <toolbarItem reference="831"/>
                     <toolbarItem reference="1129"/>
                     <toolbarItem reference="1194"/>
                     <toolbarItem reference="234"/>
@@ -865,7 +831,6 @@ wss://[id@]example.com[:port][/bbs]</string>
                 <outlet property="_authorModeButton" destination="gKN-1o-xy7" id="ZVt-P8-Nom"/>
                 <outlet property="_composeButton" destination="vdb-vL-Biy" id="zjb-tj-iLM"/>
                 <outlet property="_composePanelButton" destination="z1W-kI-LQX" id="qba-LF-Svi"/>
-                <outlet property="_emoticonsPanelButton" destination="tIq-8J-cv6" id="5m4-lG-K1Y"/>
                 <outlet property="_flexibleSpace" destination="Cm4-ca-T74" id="iEZ-y7-D8B"/>
                 <outlet property="_markModeButton" destination="e7E-KZ-36m" id="IMa-5X-r6y"/>
                 <outlet property="_nextURLButton" destination="M8V-kG-VEY" id="MZO-5p-z6K"/>

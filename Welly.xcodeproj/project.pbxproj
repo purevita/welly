@@ -23,7 +23,6 @@
 		9C769D7E1F42B55A0044F830 /* WLTerminal.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C769D751F42B55A0044F830 /* WLTerminal.m */; };
 		9C769D7F1F42B55A0044F830 /* WLTerminalFeeder.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C769D771F42B55A0044F830 /* WLTerminalFeeder.m */; };
 		9C769D801F42B55A0044F830 /* WLSite.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C769D791F42B55A0044F830 /* WLSite.m */; };
-		9C769D811F42B55A0044F830 /* YLEmoticon.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C769D7B1F42B55A0044F830 /* YLEmoticon.m */; };
 		9C76A23F1F42B6300044F830 /* WLTermView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2341F42B6300044F830 /* WLTermView.m */; };
 		9C76A2401F42B6300044F830 /* WLTerminalView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2361F42B6300044F830 /* WLTerminalView.m */; };
 		9C76A2411F42B6300044F830 /* YLMarkedTextView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2381F42B6300044F830 /* YLMarkedTextView.m */; };
@@ -36,7 +35,6 @@
 		9C76A2681F42B69D0044F830 /* WLMainFrameController+TabControl.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2631F42B69D0044F830 /* WLMainFrameController+TabControl.m */; };
 		9C76A2691F42B69D0044F830 /* WLMainFrameController+FullScreen.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2651F42B69D0044F830 /* WLMainFrameController+FullScreen.m */; };
 		9C76A2721F42B6AD0044F830 /* WLComposePanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A26B1F42B6AD0044F830 /* WLComposePanelController.m */; };
-		9C76A2731F42B6AD0044F830 /* WLEmoticonsPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A26D1F42B6AD0044F830 /* WLEmoticonsPanelController.m */; };
 		9C76A2741F42B6AD0044F830 /* WLPostDownloadDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A26F1F42B6AD0044F830 /* WLPostDownloadDelegate.m */; };
 		9C76A2751F42B6AD0044F830 /* WLSitesPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2711F42B6AD0044F830 /* WLSitesPanelController.m */; };
 		9C76A27A1F42B6CC0044F830 /* DBPrefsWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2771F42B6CC0044F830 /* DBPrefsWindowController.m */; };
@@ -61,7 +59,6 @@
 		9C9208911F42DFBF00A456D0 /* Whit.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 9C92088D1F42DFBF00A456D0 /* Whit.aiff */; };
 		9CC8E72E1F42C12D00737A3E /* contextualMenuItems.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E72C1F42C12D00737A3E /* contextualMenuItems.plist */; };
 		9CC8E73B1F42C13B00737A3E /* ComposePanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E72F1F42C13B00737A3E /* ComposePanel.xib */; };
-		9CC8E73C1F42C13B00737A3E /* EmoticonsPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E7311F42C13B00737A3E /* EmoticonsPanel.xib */; };
 		9CC8E73D1F42C13B00737A3E /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E7331F42C13B00737A3E /* MainMenu.xib */; };
 		9CC8E73E1F42C13B00737A3E /* PostDownloadPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E7351F42C13B00737A3E /* PostDownloadPanel.xib */; };
 		9CC8E7401F42C13B00737A3E /* SitesPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E7391F42C13B00737A3E /* SitesPanel.xib */; };
@@ -128,8 +125,6 @@
 		9C769D771F42B55A0044F830 /* WLTerminalFeeder.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLTerminalFeeder.m; sourceTree = "<group>"; };
 		9C769D781F42B55A0044F830 /* WLSite.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLSite.h; sourceTree = "<group>"; };
 		9C769D791F42B55A0044F830 /* WLSite.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLSite.m; sourceTree = "<group>"; };
-		9C769D7A1F42B55A0044F830 /* YLEmoticon.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = YLEmoticon.h; sourceTree = "<group>"; };
-		9C769D7B1F42B55A0044F830 /* YLEmoticon.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = YLEmoticon.m; sourceTree = "<group>"; };
 		9C76A2331F42B6300044F830 /* WLTermView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLTermView.h; sourceTree = "<group>"; };
 		9C76A2341F42B6300044F830 /* WLTermView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLTermView.m; sourceTree = "<group>"; };
 		9C76A2351F42B6300044F830 /* WLTerminalView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLTerminalView.h; sourceTree = "<group>"; };
@@ -154,8 +149,6 @@
 		9C76A2651F42B69D0044F830 /* WLMainFrameController+FullScreen.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "WLMainFrameController+FullScreen.m"; sourceTree = "<group>"; };
 		9C76A26A1F42B6AD0044F830 /* WLComposePanelController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLComposePanelController.h; sourceTree = "<group>"; };
 		9C76A26B1F42B6AD0044F830 /* WLComposePanelController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLComposePanelController.m; sourceTree = "<group>"; };
-		9C76A26C1F42B6AD0044F830 /* WLEmoticonsPanelController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLEmoticonsPanelController.h; sourceTree = "<group>"; };
-		9C76A26D1F42B6AD0044F830 /* WLEmoticonsPanelController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLEmoticonsPanelController.m; sourceTree = "<group>"; };
 		9C76A26E1F42B6AD0044F830 /* WLPostDownloadDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLPostDownloadDelegate.h; sourceTree = "<group>"; };
 		9C76A26F1F42B6AD0044F830 /* WLPostDownloadDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLPostDownloadDelegate.m; sourceTree = "<group>"; };
 		9C76A2701F42B6AD0044F830 /* WLSitesPanelController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLSitesPanelController.h; sourceTree = "<group>"; };
@@ -203,8 +196,6 @@
 		9C92088D1F42DFBF00A456D0 /* Whit.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; name = Whit.aiff; path = Resources/Whit.aiff; sourceTree = "<group>"; };
 		9C9871101F43193100575006 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/SitesPanel.strings"; sourceTree = "<group>"; };
 		9C9871121F43193200575006 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/SitesPanel.strings"; sourceTree = "<group>"; };
-		9C9871141F431EC000575006 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/EmoticonsPanel.strings"; sourceTree = "<group>"; };
-		9C9871161F431EC500575006 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/EmoticonsPanel.strings"; sourceTree = "<group>"; };
 		9C9871181F431F8900575006 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/ComposePanel.strings"; sourceTree = "<group>"; };
 		9C98711A1F431F8C00575006 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/ComposePanel.strings"; sourceTree = "<group>"; };
 		9C98711C1F43216300575006 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/MainMenu.strings"; sourceTree = "<group>"; };
@@ -213,7 +204,6 @@
 		9CB839831F431859001FCBB9 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/PostDownloadPanel.strings"; sourceTree = "<group>"; };
 		9CC8E72D1F42C12D00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Base; path = Base.lproj/contextualMenuItems.plist; sourceTree = "<group>"; };
 		9CC8E7301F42C13B00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/ComposePanel.xib; sourceTree = "<group>"; };
-		9CC8E7321F42C13B00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/EmoticonsPanel.xib; sourceTree = "<group>"; };
 		9CC8E7341F42C13B00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		9CC8E7361F42C13B00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/PostDownloadPanel.xib; sourceTree = "<group>"; };
 		9CC8E73A1F42C13B00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/SitesPanel.xib; sourceTree = "<group>"; };
@@ -315,8 +305,6 @@
 				9C769D771F42B55A0044F830 /* WLTerminalFeeder.m */,
 				9C769D781F42B55A0044F830 /* WLSite.h */,
 				9C769D791F42B55A0044F830 /* WLSite.m */,
-				9C769D7A1F42B55A0044F830 /* YLEmoticon.h */,
-				9C769D7B1F42B55A0044F830 /* YLEmoticon.m */,
 			);
 			name = Models;
 			sourceTree = "<group>";
@@ -382,8 +370,6 @@
 			children = (
 				9C76A26A1F42B6AD0044F830 /* WLComposePanelController.h */,
 				9C76A26B1F42B6AD0044F830 /* WLComposePanelController.m */,
-				9C76A26C1F42B6AD0044F830 /* WLEmoticonsPanelController.h */,
-				9C76A26D1F42B6AD0044F830 /* WLEmoticonsPanelController.m */,
 				9C76A26E1F42B6AD0044F830 /* WLPostDownloadDelegate.h */,
 				9C76A26F1F42B6AD0044F830 /* WLPostDownloadDelegate.m */,
 				9C76A2701F42B6AD0044F830 /* WLSitesPanelController.h */,
@@ -525,7 +511,6 @@
 			isa = PBXGroup;
 			children = (
 				9CC8E72F1F42C13B00737A3E /* ComposePanel.xib */,
-				9CC8E7311F42C13B00737A3E /* EmoticonsPanel.xib */,
 				9CC8E7331F42C13B00737A3E /* MainMenu.xib */,
 				9CC8E7351F42C13B00737A3E /* PostDownloadPanel.xib */,
 				9C034A241F43077500C55BA2 /* Preferences.xib */,
@@ -641,7 +626,6 @@
 				9C5C1B271F42DD1C006E170D /* Localizable.strings in Resources */,
 				9C034A221F43077500C55BA2 /* Preferences.xib in Resources */,
 				F07832BC27DBF82F00220034 /* Credits.rtf in Resources */,
-				9CC8E73C1F42C13B00737A3E /* EmoticonsPanel.xib in Resources */,
 				9C56AE301F49743C00B1D462 /* Images.xcassets in Resources */,
 				9CC8E72E1F42C12D00737A3E /* contextualMenuItems.plist in Resources */,
 				9CC8E73B1F42C13B00737A3E /* ComposePanel.xib in Resources */,
@@ -673,7 +657,6 @@
 				10FB94A424DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.m in Sources */,
 				9C0DFE651F4818B3008D5F3D /* WLTabBarDummyItem.m in Sources */,
 				9C76A2C31F42B8380044F830 /* WLPreviewController.m in Sources */,
-				9C76A2731F42B6AD0044F830 /* WLEmoticonsPanelController.m in Sources */,
 				9C76A2CD1F42B84E0044F830 /* WLAnsiColorOperationManager.m in Sources */,
 				9C76A24C1F42B6400044F830 /* WLTabView.m in Sources */,
 				9C76A2721F42B6AD0044F830 /* WLComposePanelController.m in Sources */,
@@ -683,7 +666,6 @@
 				9C769D7F1F42B55A0044F830 /* WLTerminalFeeder.m in Sources */,
 				9C76A2661F42B69D0044F830 /* WLMainFrameController.m in Sources */,
 				9C76A2401F42B6300044F830 /* WLTerminalView.m in Sources */,
-				9C769D811F42B55A0044F830 /* YLEmoticon.m in Sources */,
 				9C76A2D91F42B8B00044F830 /* WLEncoder.m in Sources */,
 				9C76A2441F42B6300044F830 /* WLAsciiArtRender.m in Sources */,
 				9C76A2681F42B69D0044F830 /* WLMainFrameController+TabControl.m in Sources */,
@@ -758,16 +740,6 @@
 				9C98711A1F431F8C00575006 /* zh-Hant */,
 			);
 			name = ComposePanel.xib;
-			sourceTree = "<group>";
-		};
-		9CC8E7311F42C13B00737A3E /* EmoticonsPanel.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				9CC8E7321F42C13B00737A3E /* Base */,
-				9C9871141F431EC000575006 /* zh-Hans */,
-				9C9871161F431EC500575006 /* zh-Hant */,
-			);
-			name = EmoticonsPanel.xib;
 			sourceTree = "<group>";
 		};
 		9CC8E7331F42C13B00737A3E /* MainMenu.xib */ = {
@@ -940,7 +912,7 @@
 				INFOPLIST_FILE = Welly/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2025.1;
+				MARKETING_VERSION = 2026.12;
 				OTHER_CFLAGS = "-D__DUMPPACKET__";
 				PRODUCT_BUNDLE_IDENTIFIER = com.purevita.Welly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -965,7 +937,7 @@
 				INFOPLIST_FILE = Welly/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2025.1;
+				MARKETING_VERSION = 2026.12;
 				PRODUCT_BUNDLE_IDENTIFIER = com.purevita.Welly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
