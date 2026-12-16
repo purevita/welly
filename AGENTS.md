@@ -260,3 +260,7 @@ welly/
   qqwry_zh-hant.dat 實測標註「中國–臺灣–…」且台灣 IP 資料全錯（詳見
   FEATURE_REVIEW C-5）。README「Changes in this fork」同步更新（移除 IP 相關
   兩條舊記載、新增移除項目；並清掉 B-2 移除 Auto Reply 後殘留的過時叙述）。
+- 2026-12-16：`lite` 分支建立 `HANDOFF.md`（repo 根目錄）：精簡分支交接
+  文件——分支目的（推出精簡功能版本的 Welly）、已完成工作總結、目前狀態、
+  下一步候選、知識陷阱速查。注意：與 `blacklist-feature` 分支上的
+  HANDOFF.md（黑名單／作者熱區診斷）為不同內容的檔案，勿混淆。
