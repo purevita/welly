@@ -9,3 +9,4 @@
 
 #define WLNotificationSiteDidChangeShouldEnableMouse @"WLNotificationSiteDidChangeShouldEnableMouse"
 #define WLNotificationSiteDidChangeEncoding @"WLNotificationSiteDidChangeEncoding"
+#define WLNotificationColorTableDidChange @"WLNotificationColorTableDidChange"

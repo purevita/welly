@@ -10,8 +10,10 @@
 #import "WLGlobalConfig.h"
 
 static WLGlobalConfig *gConfig;
-static NSImage *gLeftImage;
-static NSImage *gSymbolImage;
+static CGContextRef gLeftContext = NULL;
+static CGImageRef gLeftImageRef = NULL;
+static CGContextRef gSymbolContext = NULL;
+static CGImageRef gSymbolImageRef = NULL;
 
 static NSRect gSymbolBlackSquareRectL;
 static NSRect gSymbolBlackSquareRectR;
@@ -495,9 +497,40 @@ static NSBezierPath *gSymbolLowerLinePath;
     _fontWidth = gConfig.cellWidth;
     _fontHeight = gConfig.cellHeight;
     
-    gLeftImage = [[NSImage alloc] initWithSize:NSMakeSize(_fontWidth, _fontHeight)];
+    CGFloat backingScale = [NSScreen mainScreen].backingScaleFactor;
+    if (backingScale < 1.0)
+        backingScale = 1.0;
+    CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
+    CGContextRef newLeftContext = CGBitmapContextCreate(NULL,
+                                                              (size_t)(_fontWidth * backingScale),
+                                                              (size_t)(_fontHeight * backingScale),
+                                                              8, 0, colorSpace,
+                                                              (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGContextRef newSymbolContext = CGBitmapContextCreate(NULL,
+                                                                (size_t)(_fontWidth * 2 * backingScale),
+                                                                (size_t)(_fontHeight * backingScale),
+                                                                8, 0, colorSpace,
+                                                                (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(colorSpace);
     
-    gSymbolImage = [[NSImage alloc] initWithSize:NSMakeSize(_fontWidth*2, _fontHeight)];
+    if (gLeftImageRef) {
+        CGImageRelease(gLeftImageRef);
+        gLeftImageRef = NULL;
+    }
+    if (gLeftContext)
+        CGContextRelease(gLeftContext);
+    if (gSymbolImageRef) {
+        CGImageRelease(gSymbolImageRef);
+        gSymbolImageRef = NULL;
+    }
+    if (gSymbolContext)
+        CGContextRelease(gSymbolContext);
+    gLeftContext = newLeftContext;
+    gSymbolContext = newSymbolContext;
+    if (gLeftContext)
+        CGContextScaleCTM(gLeftContext, backingScale, backingScale);
+    if (gSymbolContext)
+        CGContextScaleCTM(gSymbolContext, backingScale, backingScale);
     
     [self createSymbolPath];
 }
@@ -549,20 +582,19 @@ static NSBezierPath *gSymbolLowerLinePath;
     [symbol performSelector:@selector(stroke)];
     if (colorIndexL != colorIndexR || fgBoldOfAttribute(attrL) != fgBoldOfAttribute(attrR)) {
         NSColor *colorL = [gConfig colorAtIndex:fgColorIndexOfAttribute(attrL) hilite:fgBoldOfAttribute(attrL)];
-        [gLeftImage lockFocus];
+        NSGraphicsContext *previousContext = [NSGraphicsContext currentContext];
+        [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:gLeftContext flipped:NO]];
         [[gConfig bgColorAtIndex:bgColorIndexOfAttribute(attrL) hilite:bgBoldOfAttribute(attrL)] set];
-        NSRect rect;
-        rect.size = gLeftImage.size;
-        rect.origin = NSZeroPoint;
-        NSRectFill(rect);
+        NSRectFill(NSMakeRect(0, 0, _fontWidth, _fontHeight));
         
         [colorL set];
         [symbol performSelector:@selector(stroke)];
-        [gLeftImage unlockFocus];
-        [gLeftImage drawAtPoint:NSZeroPoint
-                       fromRect:rect
-                      operation:NSCompositeCopy
-                       fraction:1.0];		
+        [NSGraphicsContext setCurrentContext:previousContext];
+        if (gLeftImageRef)
+            CGImageRelease(gLeftImageRef);
+        gLeftImageRef = CGBitmapContextCreateImage(gLeftContext);
+        CGContextDrawImage((CGContextRef)[[NSGraphicsContext currentContext] CGContext],
+                           NSRectToCGRect(NSMakeRect(0, 0, _fontWidth, _fontHeight)), gLeftImageRef);
     }
 }
 
@@ -591,40 +623,37 @@ static NSBezierPath *gSymbolLowerLinePath;
     int colorIndexR = fgColorIndexOfAttribute(attrR);
     NSColor *colorR = [gConfig colorAtIndex:colorIndexR hilite:fgBoldOfAttribute(attrR)];
     
-    [gSymbolImage lockFocus];
+    NSGraphicsContext *previousContext = [NSGraphicsContext currentContext];
+    [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:gSymbolContext flipped:NO]];
     [[gConfig bgColorAtIndex:bgColorIndexOfAttribute(attrR) hilite:bgBoldOfAttribute(attrR)] set];
-    NSRect rect;
-    rect.size = gSymbolImage.size;
-    rect.origin = NSZeroPoint;
-    NSRectFill(rect);
+    NSRectFill(NSMakeRect(0, 0, _fontWidth * 2, _fontHeight));
     [colorR set];
     for (int i = 0; i < 4; ++i) {
         [gSymbolSingleLinePathComponent[i][singleLineWidth[index][i]] stroke];
     }
-    [gSymbolImage unlockFocus];
-    [gSymbolImage drawAtPoint:NSZeroPoint
-                     fromRect:rect
-                    operation:NSCompositeCopy
-                     fraction:1.0];
+    [NSGraphicsContext setCurrentContext:previousContext];
+    if (gSymbolImageRef)
+        CGImageRelease(gSymbolImageRef);
+    gSymbolImageRef = CGBitmapContextCreateImage(gSymbolContext);
+    CGContextDrawImage((CGContextRef)[[NSGraphicsContext currentContext] CGContext],
+                       NSRectToCGRect(NSMakeRect(0, 0, _fontWidth * 2, _fontHeight)), gSymbolImageRef);
     
     if (colorIndexL != colorIndexR || fgBoldOfAttribute(attrL) != fgBoldOfAttribute(attrR)) {
         NSColor *colorL = [gConfig colorAtIndex:fgColorIndexOfAttribute(attrL) hilite:fgBoldOfAttribute(attrL)];
-        [gLeftImage lockFocus];
+        [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:gLeftContext flipped:NO]];
         [[gConfig bgColorAtIndex:bgColorIndexOfAttribute(attrL) hilite:bgBoldOfAttribute(attrL)] set];
-        NSRect rect;
-        rect.size = gLeftImage.size;
-        rect.origin = NSZeroPoint;
-        NSRectFill(rect);
+        NSRectFill(NSMakeRect(0, 0, _fontWidth, _fontHeight));
         
         [colorL set];
         for (int i = 1; i < 4; ++i) { // No need to draw 0-th component since it is fully in right half
             [gSymbolSingleLinePathComponent[i][singleLineWidth[index][i]] stroke];
         }
-        [gLeftImage unlockFocus];
-        [gLeftImage drawAtPoint:NSZeroPoint
-                       fromRect:rect
-                      operation:NSCompositeCopy
-                       fraction:1.0];		
+        [NSGraphicsContext setCurrentContext:previousContext];
+        if (gLeftImageRef)
+            CGImageRelease(gLeftImageRef);
+        gLeftImageRef = CGBitmapContextCreateImage(gLeftContext);
+        CGContextDrawImage((CGContextRef)[[NSGraphicsContext currentContext] CGContext],
+                           NSRectToCGRect(NSMakeRect(0, 0, _fontWidth, _fontHeight)), gLeftImageRef);
     }
 }
 

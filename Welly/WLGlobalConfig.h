@@ -66,6 +66,10 @@ NSString *const WLEnglishFontSizeKeyName;
 
 - (void)refreshFont;
 
+- (void)rebuildColorTable;
+
+- (void)restoreDefaultColors;
+
 - (NSColor *)colorAtIndex:(int)i 
                    hilite:(BOOL)h;
 - (NSColor *)bgColorAtIndex:(int)i 

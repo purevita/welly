@@ -154,3 +154,6 @@
 
 /* Class = "NSMenu"; title = "OtherViews"; ObjectID = "yTK-Wu-UOS"; */
 "yTK-Wu-UOS.title" = "OtherViews";
+
+/* Class = "NSButtonCell"; title = "Restore Defaults"; ObjectID = "Rst-01-cel"; */
+"Rst-01-cel.title" = "恢復預設值";

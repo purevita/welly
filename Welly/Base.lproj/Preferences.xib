@@ -625,6 +625,17 @@
                         <binding destination="RAg-CG-e21" name="value" keyPath="colorBG" id="sTk-RL-5bb"/>
                     </connections>
                 </colorWell>
+                <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Rst-01-btn">
+                    <rect key="frame" x="222" y="331" width="124" height="25"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="push" title="Restore Defaults" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Rst-01-cel">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="restoreDefaultColors:" target="-2" id="Rst-01-act"/>
+                    </connections>
+                </button>
             </subviews>
             <point key="canvasLocation" x="140" y="669"/>
         </customView>

@@ -10,6 +10,7 @@
 //
 
 #import "WLGlobalConfig.h"
+#import "WLNotifications.h"
 #import "SynthesizeSingleton.h"
 
 #pragma mark -
@@ -160,30 +161,7 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLGlobalConfig)
         else
             self.englishFontPaddingBottom = 2.0;
         
-        self.colorBlack = [defaults myColorForKey:@"ColorBlack"];
-        self.colorBlackHilite = [defaults myColorForKey:@"ColorBlackHilite"];
-        self.colorRed = [defaults myColorForKey:@"ColorRed"];
-        self.colorRedHilite = [defaults myColorForKey:@"ColorRedHilite"];
-        self.colorBlack = [defaults myColorForKey:@"ColorBlack"];
-        self.colorBlackHilite = [defaults myColorForKey:@"ColorBlackHilite"];
-        self.colorGreen = [defaults myColorForKey:@"ColorGreen"];
-        self.colorGreenHilite = [defaults myColorForKey:@"ColorGreenHilite"];
-        self.colorYellow = [defaults myColorForKey:@"ColorYellow"];
-        self.colorYellowHilite = [defaults myColorForKey:@"ColorYellowHilite"];
-        self.colorBlue = [defaults myColorForKey:@"ColorBlue"];
-        self.colorBlueHilite = [defaults myColorForKey:@"ColorBlueHilite"];
-        self.colorMagenta = [defaults myColorForKey:@"ColorMagenta"];
-        self.colorMagentaHilite = [defaults myColorForKey:@"ColorMagentaHilite"];
-        self.colorCyan = [defaults myColorForKey:@"ColorCyan"];
-        self.colorCyanHilite = [defaults myColorForKey:@"ColorCyanHilite"];
-        self.colorWhite = [defaults myColorForKey:@"ColorWhite"];
-        self.colorWhiteHilite = [defaults myColorForKey:@"ColorWhiteHilite"]; // Foreground Color
-        self.colorBG = [defaults myColorForKey:@"ColorBG"];
-        self.colorBGHilite = [defaults myColorForKey:@"ColorBGHilite"];
-        //_colorTable[0][8] = [[NSColor colorWithDeviceRed:0.75 green:0.75 blue:0.75 alpha:1.0] retain];
-        //_colorTable[1][8] = [[NSColor colorWithDeviceRed:1.00 green:1.00 blue:1.00 alpha:1.0] retain];
-        _colorTable[0][8] = [NSColor colorWithDeviceRed:0.75 green:0.75 blue:0.75 alpha:1.0];
-        _colorTable[1][8] = [NSColor colorWithDeviceRed:1.00 green:1.00 blue:1.00 alpha:1.0];
+        [self loadColorsFromDefaults];
         
         
         _bgColorIndex = 9;
@@ -204,6 +182,58 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLGlobalConfig)
     self.chineseFontSize = _chineseFontSize * ratio;
     self.cellWidth = _cellWidth * ratio;
     self.cellHeight = _cellHeight * ratio;
+}
+
+- (void)loadColorsFromDefaults {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    self.colorBlack = [defaults myColorForKey:@"ColorBlack"];
+    self.colorBlackHilite = [defaults myColorForKey:@"ColorBlackHilite"];
+    self.colorRed = [defaults myColorForKey:@"ColorRed"];
+    self.colorRedHilite = [defaults myColorForKey:@"ColorRedHilite"];
+    self.colorBlack = [defaults myColorForKey:@"ColorBlack"];
+    self.colorBlackHilite = [defaults myColorForKey:@"ColorBlackHilite"];
+    self.colorGreen = [defaults myColorForKey:@"ColorGreen"];
+    self.colorGreenHilite = [defaults myColorForKey:@"ColorGreenHilite"];
+    self.colorYellow = [defaults myColorForKey:@"ColorYellow"];
+    self.colorYellowHilite = [defaults myColorForKey:@"ColorYellowHilite"];
+    self.colorBlue = [defaults myColorForKey:@"ColorBlue"];
+    self.colorBlueHilite = [defaults myColorForKey:@"ColorBlueHilite"];
+    self.colorMagenta = [defaults myColorForKey:@"ColorMagenta"];
+    self.colorMagentaHilite = [defaults myColorForKey:@"ColorMagentaHilite"];
+    self.colorCyan = [defaults myColorForKey:@"ColorCyan"];
+    self.colorCyanHilite = [defaults myColorForKey:@"ColorCyanHilite"];
+    self.colorWhite = [defaults myColorForKey:@"ColorWhite"];
+    self.colorWhiteHilite = [defaults myColorForKey:@"ColorWhiteHilite"]; // Foreground Color
+    self.colorBG = [defaults myColorForKey:@"ColorBG"];
+    self.colorBGHilite = [defaults myColorForKey:@"ColorBGHilite"];
+    _colorTable[0][8] = [self tableColor:[NSColor colorWithSRGBRed:0.75 green:0.75 blue:0.75 alpha:1.0]];
+    _colorTable[1][8] = [self tableColor:[NSColor colorWithSRGBRed:1.00 green:1.00 blue:1.00 alpha:1.0]];
+}
+
+- (void)rebuildColorTable {
+    [self loadColorsFromDefaults];
+    [self refreshFont];
+}
+
+- (void)restoreDefaultColors {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSArray *colorKeys = @[@"ColorBlack", @"ColorBlackHilite", @"ColorRed", @"ColorRedHilite",
+                           @"ColorGreen", @"ColorGreenHilite", @"ColorYellow", @"ColorYellowHilite",
+                           @"ColorBlue", @"ColorBlueHilite", @"ColorMagenta", @"ColorMagentaHilite",
+                           @"ColorCyan", @"ColorCyanHilite", @"ColorWhite", @"ColorWhiteHilite",
+                           @"ColorBG", @"ColorBGHilite"];
+    for (NSString *key in colorKeys)
+        [defaults removeObjectForKey:key];
+    [defaults synchronize];
+    [self rebuildColorTable];
+    // Setters don't fire KVO; notify bindings (prefs color wells) and observers manually
+    for (NSString *key in colorKeys) {
+        NSString *propertyKey = [[key substringToIndex:1] lowercaseString];
+        propertyKey = [propertyKey stringByAppendingString:[key substringFromIndex:1]];
+        [self willChangeValueForKey:propertyKey];
+        [self didChangeValueForKey:propertyKey];
+    }
+    [[NSNotificationCenter defaultCenter] postNotificationName:WLNotificationColorTableDidChange object:nil];
 }
 
 - (void)refreshFont {
@@ -275,6 +305,11 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLGlobalConfig)
     [[NSUserDefaults standardUserDefaults] setFloat:value forKey:@"CellHeight"];
 }
 
+- (NSColor *)tableColor:(NSColor *)c {
+    NSColor *srgb = [c colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+    return srgb ? srgb : c;
+}
+
 - (NSColor *)colorAtIndex:(int)i 
                    hilite:(BOOL)h {
     if (i >= 0 && i < NUM_COLOR) 
@@ -291,7 +326,7 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLGlobalConfig)
           hilite:(BOOL)h 
          atIndex:(int)i {
     if (i >= 0 && i < NUM_COLOR) {
-        _colorTable[h][i] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[h][i] = [self tableColor:c];
     }
 }
 
@@ -399,145 +434,145 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLGlobalConfig)
 - (NSColor *)colorBlack { return _colorTable[0][0]; }
 - (void)setColorBlack:(NSColor *)c {
     if (!c)
-        c = [NSColor colorWithDeviceRed:0.00 green:0.00 blue:0.00 alpha:1.0];
+        c = [NSColor colorWithSRGBRed:0.00 green:0.00 blue:0.00 alpha:1.0];
     if (c != _colorTable[0][0]) {
-        _colorTable[0][0] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][0] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorBlack"];
 }
 - (NSColor *)colorBlackHilite { return _colorTable[1][0]; }
 - (void)setColorBlackHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.25 green:0.25 blue:0.25 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.1912 green:0.1912 blue:0.1912 alpha:1.0];
     if (c != _colorTable[1][0]) {
-        _colorTable[1][0] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][0] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorBlackHilite"];
 }
 
 - (NSColor *)colorRed { return _colorTable[0][1]; }
 - (void)setColorRed:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.50 green:0.00 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.4187 green:0.0000 blue:0.0058 alpha:1.0];
     if (c != _colorTable[0][1]) {
-        _colorTable[0][1] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][1] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorRed"];
 }
 - (NSColor *)colorRedHilite { return _colorTable[1][1]; }
 - (void)setColorRedHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:1.00 green:0.00 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.9860 green:0.0000 blue:0.0269 alpha:1.0];
     if (c != _colorTable[1][1]) {
-        _colorTable[1][1] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][1] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorRedHilite"];
 }
 
 - (NSColor *)colorGreen { return _colorTable[0][2]; }
 - (void)setColorGreen:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:0.50 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.0574 green:0.4373 blue:0.0053 alpha:1.0];
     if (c != _colorTable[0][2]) {
-        _colorTable[0][2] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][2] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorGreen"];
 }
 - (NSColor *)colorGreenHilite { return _colorTable[1][2]; }
 - (void)setColorGreenHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:1.00 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.1353 green:1.0000 blue:0.0249 alpha:1.0];
     if (c != _colorTable[1][2]) {
-        _colorTable[1][2] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][2] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorGreenHilite"];
 }
 
 - (NSColor *)colorYellow { return _colorTable[0][3]; }
 - (void)setColorYellow:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.50 green:0.50 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.4252 green:0.4327 blue:0.0111 alpha:1.0];
     if (c != _colorTable[0][3]) {
-        _colorTable[0][3] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][3] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorYellow"];
 }
 - (NSColor *)colorYellowHilite { return _colorTable[1][3]; }
 - (void)setColorYellowHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:1.00 green:1.00 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:1.0000 green:1.0000 blue:0.0414 alpha:1.0];
     if (c != _colorTable[1][3]) {
-        _colorTable[1][3] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][3] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorYellowHilite"];
 }
 
 - (NSColor *)colorBlue { return _colorTable[0][4]; }
 - (void)setColorBlue:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:0.00 blue:0.50 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.0000 green:0.0000 blue:0.4239 alpha:1.0];
     if (c != _colorTable[0][4]) {
-        _colorTable[0][4] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][4] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorBlue"];
 }
 - (NSColor *)colorBlueHilite { return _colorTable[1][4]; }
 - (void)setColorBlueHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:0.00 blue:1.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.0000 green:0.0000 blue:0.9982 alpha:1.0];
     if (c != _colorTable[1][4]) {
-        _colorTable[1][4] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][4] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorBlueHilite"];
 }
 
 - (NSColor *)colorMagenta { return _colorTable[0][5]; }
 - (void)setColorMagenta:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.50 green:0.00 blue:0.50 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.4182 green:0.0000 blue:0.4243 alpha:1.0];
     if (c != _colorTable[0][5]) {
-        _colorTable[0][5] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][5] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorMagenta"];
 }
 - (NSColor *)colorMagentaHilite { return _colorTable[1][5]; }
 - (void)setColorMagentaHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:1.00 green:0.00 blue:1.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.9847 green:0.0000 blue:0.9991 alpha:1.0];
     if (c != _colorTable[1][5]) {
-        _colorTable[1][5] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][5] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorMagentaHilite"];
 }
 
 - (NSColor *)colorCyan { return _colorTable[0][6]; }
 - (void)setColorCyan:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:0.50 blue:0.50 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.0549 green:0.4294 blue:0.4243 alpha:1.0];
     if (c != _colorTable[0][6]) {
-        _colorTable[0][6] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][6] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorCyan"];
 }
 - (NSColor *)colorCyanHilite { return _colorTable[1][6]; }
 - (void)setColorCyanHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:1.00 blue:1.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.1292 green:1.0000 blue:0.9991 alpha:1.0];
     if (c != _colorTable[1][6]) {
-        _colorTable[1][6] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][6] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorCyanHilite"];
 }
 
 - (NSColor *)colorWhite { return _colorTable[0][7]; }
 - (void)setColorWhite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.50 green:0.50 blue:0.50 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.4247 green:0.4247 blue:0.4247 alpha:1.0];
     if (c != _colorTable[0][7]) {
-        _colorTable[0][7] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][7] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorWhite"];
 }
 - (NSColor *)colorWhiteHilite { return _colorTable[1][7]; }
 - (void)setColorWhiteHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:1.00 green:1.00 blue:1.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:1.00 green:1.00 blue:1.00 alpha:1.0];
     if (c != _colorTable[1][7]) {
-        _colorTable[1][7] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][7] = [self tableColor:c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorWhiteHilite"];
 }
 
 - (NSColor *)colorBG { return _colorTable[0][9]; }
 - (void)setColorBG:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:0.00 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.00 green:0.00 blue:0.00 alpha:1.0];
     if (c != _colorTable[0][9]) {
-        _colorTable[0][9] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[0][9] = [self tableColor:c];
         // if ([self colorBGHilite] != c) [self setColorBGHilite: c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorBG"];
@@ -545,9 +580,9 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLGlobalConfig)
 
 - (NSColor *)colorBGHilite { return _colorTable[1][9]; }
 - (void)setColorBGHilite:(NSColor *)c {
-    if (!c)c = [NSColor colorWithDeviceRed:0.00 green:0.00 blue:0.00 alpha:1.0];
+    if (!c)c = [NSColor colorWithSRGBRed:0.00 green:0.00 blue:0.00 alpha:1.0];
     if (c != _colorTable[1][9]) {
-        _colorTable[1][9] = [c colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+        _colorTable[1][9] = [self tableColor:c];
         // if ([self colorBG] != c) [self setColorBG: c];
     }
     [[NSUserDefaults standardUserDefaults] setMyColor:c forKey:@"ColorBGHilite"];

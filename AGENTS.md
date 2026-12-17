@@ -279,3 +279,163 @@ welly/
   文件叙述，刻意不改；(3) 順帶修正 README 遺漏——C-5 移除 IP 功能時
   Features 清單的 "Welly can tell you where an IP address resides." 一行
   未刪，本次一併移除。
+- 2026-12-17：修復 idle 記憶體持續成長（死洩漏）。根因：此 macOS 版本
+  （27.2.1/ARM64）上 `NSImage lockFocus` 每次呼叫會洩漏一整塊與圖片等大的
+  CGImage 緩衝，且為死洩漏（NSImage 釋放、run loop 空轉皆不回收）；實測
+  960×576 的圖每次空 lockFocus 洩漏 2.13MB、60 次累積 128MB。Welly 的洩漏
+  呼叫點：`WLTermView.m` 的 `updateBackedImage`（每收到 PTT 資料即執行，
+  主洩漏源）、雙色字路徑、`WLAsciiArtRender.m` 的 ASCII 符號繪製；vmmap
+  可見約 30 個 50.5MB 的 CG Image 區域（大部分已換出 swap）。修法：上開
+  檔案改用持久 `CGBitmapContext`＋`CGBitmapContextCreateImage` 快照，新
+  緩衝為 Retina（`backingScaleFactor`）；`updateBackedImage` 以
+  `NSGraphicsContext` 包裹 context、沿用既有繪製程式碼；`drawRect` 用
+  `CGContextClipToRect`＋`CGContextDrawImage`；`dealloc` 釋放 CG 物件。
+  已驗證事實（勿重複實驗）：(1) `CGBitmapContextCreateImage` 回傳獨立
+  拷貝（可安全自我繪製）；(2) bitmap buffer 第 0 列＝影像頂部；(3)
+  context→CGImage→context round-trip 保持座標方向（y-up、無需翻轉）；
+  (4) **`CGBitmapContextRef` 型別不存在，bitmap context 的型別就是
+  `CGContextRef`**（本次編譯錯誤教訓）；(5) Apple 文件雖建議以
+  `NSImage(size:flipped:drawingHandler:)` 取代 lockFocus，但 drawingHandler
+  為拉模型、不適合 Welly 的持久增量畫布，故採 CGBitmapContext。刻意未修：
+  `shouldSmoothFonts`（「次像素文字描繪」）路徑原封保留；
+  `WLEditingCursorMoveHotspotHandler.m`（+initialize 僅執行一次、~1KB）；
+  `MMTabBarView.framework`（閉源、無法修改，修復後觀察）。待觀察：實測發現
+  「使用 Welly 後記憶體下降」——約 1GB 的 50.5MB 區域在使用後被釋放（疑似
+  系統層視窗快取，非死洩漏）；若新 build 下 50.5MB 區域仍成長需另行追查。
+- 2026-12-17：洩漏修復後續——使用者回報新版彩色文字比舊版更鮮豔刺眼。
+  實測結論：(1) 舊路徑 lockFocus 在此 macOS 產生 **1x** 的
+  `NSCGImageSnapshotRep`（即洩漏源；舊版畫面較柔淡是因為 1x 渲染後被
+  放大到 Retina），新版為原生 2x，銳利度本身就會讓彩色小字看起來更飽和；
+  (2) Welly 字元路徑存在**既有**色彩管理缺陷：色彩表建於
+  NSCalibratedRGBColorSpace，但 `CGContextSetRGBFillColor` 直接傳原始
+  calibrated 分量、不做轉換，而舊 lockFocus snapshot rep 與新
+  CGBitmapContext 皆為 sRGB 空間 → 值被誤讀為 sRGB（實測亮綠存成
+  (34,255,6)，正確應為 (5,249,0)）。新舊寫入值相同，缺陷舊版即有、只是
+  被 1x 放大柔化掩蓋；背景路徑走 `[color set]`（受管理）新舊一致；
+  (3) 修法：`WLTermView.m` 兩處（主要 run 路徑與雙色路徑）改用
+  `CGContextSetFillColorWithColor(ctx, color.CGColor)`（受管理轉換，
+  實測得到正確值）。教訓：`CGContextSetRGBFillColor` 是 raw 值不轉空間，
+  受管理的 CG 層 API 是 `CGContextSetFillColorWithColor`；探測程式在
+  `/private/tmp/welly_color_probe*.m`。
+- 2026-12-17：完成「色彩表統一 sRGB（Case 1）＋柔和色功能」。決定與實作：
+  (1) **Case 1**：色彩表建立端統一改用 `colorWithSRGBRed:`（原
+  `colorWithDeviceRed:`，22 處），ANSI raw 數值直接視為 sRGB 定義；離線
+  探測實測 Case 2（calibrated→sRGB 轉換）會讓亮紅偏橘 (255,38,0)、亮綠
+  變體，故不採转换重標記路線。所有入表路徑（init 色彩塊、`setColor:
+  hilite:atIndex:`、各 `setColorXxx:`、灰/白特例）一律經新增的
+  `- (NSColor *)tableColor:`：先 `colorUsingColorSpace:sRGBColorSpace`
+  （nil 時原樣返回），SoftColor 開啟時 RGB×`kSoftColorFactor`(0.85)、
+  alpha 保留。`WLTermView` 直接存取 `gConfig->_colorTable` 繞過
+  `colorAtIndex:`，故柔化採「入表時」（store-time）而非繪製端。
+  (2) **柔和色開關**：NSUserDefaults key `SoftColor`，**預設開**（init 時
+  若無 key 則註冊 YES）。`WLGlobalConfig` 新增 `- (void)rebuildColorTable`
+  （＝`loadColorsFromDefaults`＋`refreshFont`；後者會用 `_colorTable` 重建
+  CT attributes，故順序不可倒）。UI：View 選單「Soft Color／柔和色」（xib
+  id `ScM-01-menu`，action `toggleSoftColor:` target 207＋state binding
+  `values.SoftColor`，三件套模式同 Full to Half）；`WLMainFrameController`
+  的 toggle 反轉 key 後 rebuild 並 post
+  `WLNotificationColorTableDidChange`，`WLTermView` 於 init 註冊 observer
+  呼叫既有 `refreshDisplay`（setAllDirty＋重繪）即時生效。
+  (3) `WLAnsiColorOperationManager.m` 亮度偵測的
+  `colorUsingColorSpaceName:@"NSCalibratedRGBColorSpace"` 同步改 sRGB。
+  (4) 已撤銷的過渡方案：繪製端 `kGlyphFillAlpha=0.85`（使用者要求改
+  palette 層做法）、方案 B 回 1x 渲染（字變糊、使用者否決）。xcodebuild
+  Debug BUILD SUCCEEDED。待實測：選單開/關即時比對、預設開的視覺效果。
+- 2026-12-17：夜間模式（Night Mode）功能，取代並移除柔和色（×0.85）方案。
+  背景考古：使用者比對舊版（偏好 domain `org.net9.Welly`，與新版
+  `com.purevita.Welly` 不同；新版是沙箱 app，prefs 在
+  ~/Library/Containers/ 下）。用探測程式
+  `/private/tmp/welly_oldpalette_probe.m`（legacy NSArchiver/NSUnarchiver 解
+  舊存色）證實：舊版存的是純標準 ANSI 值（與程式碼預設相同），但舊版表格存
+  calibrated 轉換值、繪製時 raw 塞進 sRGB context（既有缺陷）→ 舊版實際像素
+  ＝calibrated 分量：亮紅(251,0,7)、亮綠(34,255,6)、亮黃(255,255,11)、亮青
+  (33,255,255)、亮洋紅(251,0,255)、普通紅(107,0,1)等。使用者決定：ANSI 0-15
+  程式預設值直接改成這些舊版有效值（`WLGlobalConfig.m` 各 setter 的 `if (!c)`
+  預設，4 位小數 sRGB 分量）；×0.85 全移除（前景背景都不調暗），tableColor:
+  只剩 sRGB 轉換。
+  夜間模式設計（核心原則：只切換色盤、絕不改寫使用者存色資料）：
+  key `NightMode`（預設關）。UI＝View 選單項目（id `ScM-01-menu`，
+  `toggleNightMode:` target 207＋state binding `values.NightMode`）＋工具列
+  項目（`ScT-01-item`，moon.fill，value binding）。toggle→
+  `rebuildColorTable`＋post `WLNotificationColorTableDidChange`→WLTermView
+  `refreshDisplay` 即時重繪。夜間映射 `applyNightPalette`（在
+  `loadColorsFromDefaults` 尾端、NightMode 開時呼叫；只改 `_colorTable`）：
+  ANSI 0-7×2 亮度級→HSB 飽和×0.75、明度×0.80（`nightColorFromColor`，手工
+  HSB→RGB、用 sector 奇偶代替 fmod 避免依賴 math.h）；預設文字 [0][8]/[1][8]
+  →#D8DCE2/#ECEFF2；終端背景 [0][9]/[1][9]→#181A1D/#232629；alpha 保留。
+  ANSI 背景色（PTT 區塊/表格）走色盤映射不强制改灰。系數與特調值為試調
+  起點，待實測微調。
+  `restoreDefaultColors`（設定＞顏色頁「恢復預設值」按鈕 `Rst-01-btn`，
+  target File's Owner）：删 18 個 Color* keys→rebuildColorTable（setter 會以
+  新預設重新存檔）→**手動 fire willChange/didChangeValueForKey** 18 個屬性
+  key（setter 不 fire KVO 的舊問題；讓 prefs colorWell binding 與 WLTermView
+  observer 刷新）→post 通知。夜間警告：Colors 頁高 375→430，新增
+  `NmW-01-lbl`（systemOrange、預設 hidden；`DBPrefsWindowController` 於
+  windowDidLoad/showWindow 更新＋觀察通知即時更新）；設定視窗高度會隨頁面
+  自動調整（`frameForView:`）。已知邊緣：夜間模式下在設定改色會把夜間色存為
+  新基準（警告提示已涵蓋，使用者決定只警告不防）。xcodebuild Debug BUILD
+  SUCCEEDED。待實測：夜間切換即時生效、恢復預設值按鈕、選單/工具列項目、
+  新預設的舊版外觀、夜間色盤舒適度。
+- 2026-12-17：夜間模式依使用者回饋三項調整。(1) **夜間映射改逐色 OKLCH**
+  （取代統一 HSB×0.75/×0.80）：`kNightChromaFactor`/`kNightBrightnessFactor`/
+  `kNightHueShift[8][2]`（per ANSI index×hilite）。原則：normal（暗色）級以
+  降彩度為主、尽量保住明度（否則 dim 文字在深底上不可讀，實測第一版參數
+  讓暗紅/暗藍對比掉到 1.0~1.2 已修正）；hilite（亮色）級才積極降明度；
+  綠/黃降彩度最多（知覺最亮），黃再加 -4°/-8° 暖色相移；藍保彩度維持辨識；
+  紅降明度避免變粉紅；灰階只調明度。實作＝OKLab 轉換（Ottosson 矩陣）＋
+  sRGB gamma，結果 clamp、alpha 保留、不碰存色資料、不碰 ANSI 解碼、不用
+  alpha  hack。參數探測器 `/private/tmp/welly_oklch_probe.c`（含 WCAG 對比
+  計算）：亮綠→#67B260、亮黃→#C4B860（貼近使用者示意 #55B96A/#C7B85C）、
+  亮紅→#C10004(2.9)、亮藍→#0015DD(1.9)、亮白→#CACACA(11.5)、亮青→#67BDBC
+  (8.5)、亮洋紅→#A745A7(3.6)。(2) 夜間背景 #181A1D 太灰→**#101215**、
+  BGHilite→#1A1D20。(3) 設定＞顏色頁間距：頁面改**動態高度**——夜間關
+  375（原始高度、無空白帶）、夜間開 413（警告標籤 y=363 h=46，距 BG 列
+  8pt）；`updateNightModeWarning` 改 `_colorsPrefView.bounds`，若頁面正在
+  顯示一併重設 window frame（`displayViewForIdentifier` 每次以 bounds 定位，
+  天然同步）。(4) `WLGlobalConfig.m` 加 `#import <math.h>`（Cocoa 未傳遞
+  提供 pow/cbrt，實測 implicit declaration 會編譯失敗）。BUILD SUCCEEDED。
+  待實測：夜間色盤觀感與對比、背景深淺、顏色頁間距與動態高度。
+- 2026-12-17：夜間模式三項修正（使用者實測回報）。(1) **工具列夜間按鈕無效**：
+  根因＝`ScT-01-btn` 只有 value binding 沒有 action——binding 點擊時會把新值
+  寫進 NSUserDefaults（所以選單打勾有連動），但不呼叫 `toggleNightMode:`→
+  不 rebuildColorTable、不發通知→終端不重繪。知識：**binding-only 工具列按鈕
+  只適用作業端即時讀 default 的開關**（FullToHalf/AntiIdle 如此佻作有效）；
+  任何需要 rebuild/通知的開關一定要 action＋binding 並存。修法：xib 帮按鈕加
+  `toggleNightMode:` action（target 207），並把 `toggleNightMode:` 改成
+  sender-aware——選單項目反転 default、按鈕直接取 `[sender state]`（cell 點擊
+  時已自我 flip；與 `toggleShowsHiddenText:` 同構），此寫法對「binding 與
+  action 誰先寫」時序問題免疫（冪等）。(2) **夜間紅色太突出**：原參數只降
+  彩度 0.82，是全色盤殘留彩度最高者，高飽和純紅在近黑底上有色彩震動感
+  （chromostereopsis）視覺浮出。採方案 A：hilite kC 0.82→0.55、kB 0.82→0.90、
+  dH 0→+10 → #B6512F（對比 3.77，與洋紅 3.62 齊平）；normal kC 0.90→0.60、
+  dH 0→+8 → #582415（對比 1.49≈舊值 1.46，無可讀性退步）。候選探測器
+  `/private/tmp/welly_red_probe2.c`。(3) **設定＞顏色頁夜間整頁禁用**：
+  使用者決定從「只警告」改為「不給修改」。`DBPrefsWindowController` 新增
+  `setControlsEnabled:inView:` 遞迴對 `_colorsPrefView` 所有 NSControl
+  setEnabled:NO（排除 `NmW-01-lbl`），`updateNightModeWarning` 在高度 early-
+  return **之前**呼叫；disabled 控制項自動變灰＋停止互動（原生行為）。陷阱：
+  NSView 沒有 `setEnabled:`，recursion 內必須 cast 成 NSControl（實測編譯錯誤）。
+  警告文字三語改為「夜間模式啟用中，無法修改顏色設定…」（.strings 以 ObjectID
+  為 key，只改 value 與註解）。前註「夜間改色會把夜間色存為新基準」的邊緣問題
+  至此由整頁禁用解決。README「Changes in this fork」已補夜間模式、色盤預設、
+  恢復預設值、記憶體洩漏四條。BUILD SUCCEEDED。待實測：工具列按鈕、夜間紅、
+  顏色頁禁用/恢復。
+- 2026-12-17：夜間模式**全數移除**（使用者實測後決定「問題很多，先全部拔掉」）。
+  移除範圍：`NightMode` key 的所有消費端——MainMenu.xib 選單項目 ScM-01/工具列
+  ScT-01＋reference、Hans/Hant MainMenu.strings 孤兒條目、`toggleNightMode:`
+  （.h/.m）、WLGlobalConfig 的 kNight* 三張參數表＋wlSRGBToLinear/
+  wlLinearToSRGB＋`nightColorFromColor:...`＋`applyNightPalette`＋
+  loadColorsFromDefaults 尾端的 NightMode 呼叫＋`#import <math.h>`（僅夜間
+  程式使用）、DBPrefsWindowController 的 `_nightModeWarningLabel` outlet／
+  `setControlsEnabled:inView:`／`updateNightModeWarning`／kColorsPane* 常數／
+  windowDidLoad 觀察者／showWindow 呼叫／WLNotifications import、Preferences.xib
+  的 NmW-01 標籤與 outlet、Hans/Hant Preferences.strings 的 NmW-01-cel 條目。
+  **保留**（非夜間專屬）：`rebuildColorTable`、`WLNotificationColorTableDidChange`、
+  WLTermView 對該通知的 observer、`restoreDefaultColors`＋Restore Defaults 按鈕
+  （恢復預設值的刷新鏈靠這三者）；記憶體修復與舊版 ANSI 色盤預設值亦保留。
+  移除後 MainMenu.xib、WLMainFrameController.h/.m、MainMenu.strings×2、
+  DBPrefsWindowController.h 與 HEAD 完全一致（脱离 diff）。xcodebuild Debug
+  BUILD SUCCEEDED，全專案 grep 夜間殘留為 0。注意：夜間模式程式**未曾 commit**，
+  本次移除後即消失；若日後重做，設計與參數見前兩則備註（逐色 OKLCH、sender-aware
+  toggle、binding-only 按鈕陷阱、NSView 無 setEnabled: 需 cast NSControl）。
+  README「Changes in this fork」已同步移除夜間模式條目。

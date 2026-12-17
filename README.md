@@ -50,6 +50,8 @@ We fully respect your privacy. All your data, such as your passwords and bookmar
 ## Changes in this fork
 
 - Added "Full to Half" conversion for typed input (View menu and toolbar toggle).
+- ANSI color defaults now match the legacy Welly effective palette, unified to sRGB; added a "Restore Defaults" button in Preferences > Colors.
+- Fixed a memory leak where every terminal redraw leaked an image buffer via NSImage lockFocus (replaced with a persistent CGBitmapContext).
 - Anti-idle keepalive now sends Telnet `IAC DO TIMING-MARK`.
 - Fixed menu item checkmark sync and enablement (Show Hidden Text, Anti Idle, Full to Half).
 - Fixed black title bar on recent macOS versions (opaque window with the standard window background).

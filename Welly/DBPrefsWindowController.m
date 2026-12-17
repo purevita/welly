@@ -125,6 +125,12 @@ static DBPrefsWindowController *_sharedPrefsWindowController = nil;
 }
 
 
+
+- (IBAction)restoreDefaultColors:(id)sender {
+    [[WLGlobalConfig sharedInstance] restoreDefaultColors];
+}
+
+
 #pragma mark -
 #pragma mark Configuration
 

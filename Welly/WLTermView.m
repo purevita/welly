@@ -11,10 +11,12 @@
 #import "WLGlobalConfig.h"
 #import "WLConnection.h"
 #import "WLAsciiArtRender.h"
+#import "WLNotifications.h"
 
 static WLGlobalConfig *gConfig;
 
-static NSImage *gLeftImage;
+static CGContextRef gLeftContext = NULL;
+static CGImageRef gLeftImageRef = NULL;
 
 @interface WLTermView ()
 
@@ -35,7 +37,8 @@ static NSImage *gLeftImage;
 
 @implementation WLTermView {
     
-    NSImage *_backedImage;
+    CGContextRef _backingContext;
+    CGImageRef _backingImage;
     
     WLConnection *_connection;
     
@@ -55,9 +58,40 @@ static NSImage *gLeftImage;
     
     [self setFrameSize:gConfig.contentSize];
     
-    _backedImage = [[NSImage alloc] initWithSize:gConfig.contentSize];
+    CGFloat backingScale = [NSScreen mainScreen].backingScaleFactor;
+    if (backingScale < 1.0)
+        backingScale = 1.0;
+    CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
+    CGContextRef newBackingContext = CGBitmapContextCreate(NULL,
+                                                                 (size_t)(_maxColumn * _fontWidth * backingScale),
+                                                                 (size_t)(_maxRow * _fontHeight * backingScale),
+                                                                 8, 0, colorSpace,
+                                                                 (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGContextRef newLeftContext = CGBitmapContextCreate(NULL,
+                                                              (size_t)(_fontWidth * backingScale),
+                                                              (size_t)(_fontHeight * backingScale),
+                                                              8, 0, colorSpace,
+                                                              (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(colorSpace);
     
-    gLeftImage = [[NSImage alloc] initWithSize:NSMakeSize(_fontWidth, _fontHeight)];
+    if (_backingImage) {
+        CGImageRelease(_backingImage);
+        _backingImage = NULL;
+    }
+    if (_backingContext)
+        CGContextRelease(_backingContext);
+    if (gLeftImageRef) {
+        CGImageRelease(gLeftImageRef);
+        gLeftImageRef = NULL;
+    }
+    if (gLeftContext)
+        CGContextRelease(gLeftContext);
+    _backingContext = newBackingContext;
+    gLeftContext = newLeftContext;
+    if (_backingContext)
+        CGContextScaleCTM(_backingContext, backingScale, backingScale);
+    if (gLeftContext)
+        CGContextScaleCTM(gLeftContext, backingScale, backingScale);
     
     [_asciiArtRender configure];
 }
@@ -80,6 +114,12 @@ static NSImage *gLeftImage;
                                               forKeyPath:key
                                                  options:(NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew)
                                                  context:nil];
+        
+        // Refresh when the ANSI color table is rebuilt (Soft Color toggle)
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(refreshDisplay)
+                                                     name:WLNotificationColorTableDidChange
+                                                   object:nil];
         
         // For blink cells
         [NSTimer scheduledTimerWithTimeInterval:1
@@ -195,10 +235,13 @@ static NSImage *gLeftImage;
             
             NSRect imgRect = rect;
             imgRect.origin.y = (_fontHeight * _maxRow) - rect.origin.y - rect.size.height;
-            [_backedImage drawAtPoint:rect.origin
-                             fromRect:rect
-                            operation:NSCompositeCopy
-                             fraction:1.0];
+            CGContextRef viewContext = (CGContextRef)[[NSGraphicsContext currentContext] CGContext];
+            if (_backingImage && viewContext) {
+                CGContextSaveGState(viewContext);
+                CGContextClipToRect(viewContext, NSRectToCGRect(rect));
+                CGContextDrawImage(viewContext, self.bounds, _backingImage);
+                CGContextRestoreGState(viewContext);
+            }
             
             [self drawBlink];
             
@@ -288,15 +331,25 @@ static NSImage *gLeftImage;
 - (void)extendBottomFrom:(int)start
                       to:(int)end {
     @autoreleasepool {
-        [_backedImage lockFocus];
-        [_backedImage drawAtPoint:NSMakePoint(0, (_maxRow - end) * _fontHeight)
-                         fromRect:NSMakeRect(0, (_maxRow - end - 1) * _fontHeight, _maxColumn * _fontWidth, (end - start) * _fontHeight)
-                        operation:NSCompositeCopy
-                         fraction:1.0];
-        
+        if (!_backingContext)
+            return;
+        NSGraphicsContext *previousContext = [NSGraphicsContext currentContext];
+        [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:_backingContext flipped:NO]];
+        CGContextRef myCGContext = (CGContextRef)[NSGraphicsContext currentContext].graphicsPort;
+        CGImageRef snapshot = CGBitmapContextCreateImage(_backingContext);
+        CGContextSaveGState(myCGContext);
+        CGContextClipToRect(myCGContext, NSRectToCGRect(NSMakeRect(0, (_maxRow - end) * _fontHeight,
+                                                                   _maxColumn * _fontWidth, (end - start) * _fontHeight)));
+        CGContextDrawImage(myCGContext, NSRectToCGRect(NSMakeRect(0, _fontHeight,
+                                                                  _maxColumn * _fontWidth, _maxRow * _fontHeight)), snapshot);
+        CGContextRestoreGState(myCGContext);
+        CGImageRelease(snapshot);
         [gConfig->_colorTable[0][gConfig.bgColorIndex] set];
         NSRectFill(NSMakeRect(0, (_maxRow - end - 1) * _fontHeight, _maxColumn * _fontWidth, _fontHeight));
-        [_backedImage unlockFocus];
+        [NSGraphicsContext setCurrentContext:previousContext];
+        if (_backingImage)
+            CGImageRelease(_backingImage);
+        _backingImage = CGBitmapContextCreateImage(_backingContext);
     }
 }
 
@@ -311,14 +364,25 @@ static NSImage *gLeftImage;
 - (void)extendTopFrom:(int)start
                    to:(int)end {
     @autoreleasepool {
-        [_backedImage lockFocus];
-        [_backedImage drawAtPoint:NSMakePoint(0, (_maxRow - end - 1) * _fontHeight)
-                         fromRect:NSMakeRect(0, (_maxRow - end) * _fontHeight, _maxColumn * _fontWidth, (end - start) * _fontHeight)
-                        operation:NSCompositeCopy fraction:1.0];
-        
+        if (!_backingContext)
+            return;
+        NSGraphicsContext *previousContext = [NSGraphicsContext currentContext];
+        [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:_backingContext flipped:NO]];
+        CGContextRef myCGContext = (CGContextRef)[NSGraphicsContext currentContext].graphicsPort;
+        CGImageRef snapshot = CGBitmapContextCreateImage(_backingContext);
+        CGContextSaveGState(myCGContext);
+        CGContextClipToRect(myCGContext, NSRectToCGRect(NSMakeRect(0, (_maxRow - end - 1) * _fontHeight,
+                                                                   _maxColumn * _fontWidth, (end - start) * _fontHeight)));
+        CGContextDrawImage(myCGContext, NSRectToCGRect(NSMakeRect(0, -_fontHeight,
+                                                                  _maxColumn * _fontWidth, _maxRow * _fontHeight)), snapshot);
+        CGContextRestoreGState(myCGContext);
+        CGImageRelease(snapshot);
         [gConfig->_colorTable[0][gConfig.bgColorIndex] set];
         NSRectFill(NSMakeRect(0, (_maxRow - start - 1) * _fontHeight, _maxColumn * _fontWidth, _fontHeight));
-        [_backedImage unlockFocus];
+        [NSGraphicsContext setCurrentContext:previousContext];
+        if (_backingImage)
+            CGImageRelease(_backingImage);
+        _backingImage = CGBitmapContextCreateImage(_backingContext);
     }
 }
 
@@ -326,7 +390,8 @@ static NSImage *gLeftImage;
     @autoreleasepool {
         int x, y;
         WLTerminal *ds = self.frontMostTerminal;
-        [_backedImage lockFocus];
+        NSGraphicsContext *previousContext = [NSGraphicsContext currentContext];
+        [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:_backingContext flipped:NO]];
         CGContextRef myCGContext = (CGContextRef)[NSGraphicsContext currentContext].graphicsPort;
         if (ds) {
             /* Draw Background */
@@ -360,7 +425,10 @@ static NSImage *gLeftImage;
             CGContextFillRect(myCGContext, CGRectMake(0, 0, _maxColumn * _fontWidth, _maxRow * _fontHeight));
         }
         
-        [_backedImage unlockFocus];
+        [NSGraphicsContext setCurrentContext:previousContext];
+        if (_backingImage)
+            CGImageRelease(_backingImage);
+        _backingImage = CGBitmapContextCreateImage(_backingContext);
         return;
     }
 }
@@ -498,11 +566,7 @@ static NSImage *gLeftImage;
         
         CGContextSetFont(myCGContext, cgFont);
         CGContextSetFontSize(myCGContext, CTFontGetSize(runFont));
-        CGContextSetRGBFillColor(myCGContext,
-                                 runColor.redComponent,
-                                 runColor.greenComponent,
-                                 runColor.blueComponent,
-                                 1.0);
+        CGContextSetFillColorWithColor(myCGContext, runColor.CGColor);
         CGContextSetRGBStrokeColor(myCGContext, 1.0, 1.0, 1.0, 1.0);
         CGContextSetLineWidth(myCGContext, 1.0);
         
@@ -552,28 +616,23 @@ static NSImage *gLeftImage;
                 unsigned int bgColor = bgColorIndexOfAttribute(currRow[index].attr);
                 unsigned int fgColor = fgColorIndexOfAttribute(currRow[index].attr);
                 
-                [gLeftImage lockFocus];
+                NSGraphicsContext *previousContext = [NSGraphicsContext currentContext];
+                [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:gLeftContext flipped:NO]];
                 [[gConfig bgColorAtIndex:bgColor hilite:bgBoldOfAttribute(currRow[index].attr)] set];
-                NSRect rect;
-                rect.size = gLeftImage.size;
-                rect.origin = NSZeroPoint;
-                NSRectFill(rect);
+                NSRectFill(NSMakeRect(0, 0, _fontWidth, _fontHeight));
                 
                 NSColor *tempColor = [gConfig colorAtIndex:fgColor hilite:fgBoldOfAttribute(currRow[index].attr)];
                 CGContextSetFont(myCGContext, cgFont);
                 CGContextSetFontSize(myCGContext, CTFontGetSize(runFont));
-                CGContextSetRGBFillColor(myCGContext,
-                                         tempColor.redComponent,
-                                         tempColor.greenComponent,
-                                         tempColor.blueComponent,
-                                         1.0);
+                CGContextSetFillColorWithColor(myCGContext, tempColor.CGColor);
                 CGPoint glyphPosition = CGPointMake(cPaddingLeft, CTFontGetDescent(gConfig.cCTFont) + cPaddingBottom);
                 CGContextShowGlyphsAtPositions(myCGContext, &glyph, &glyphPosition, 1);
-                [gLeftImage unlockFocus];
-                [gLeftImage drawAtPoint:NSMakePoint(index * _fontWidth, (_maxRow - 1 - r) * _fontHeight)
-                               fromRect:rect
-                              operation:NSCompositeCopy
-                               fraction:1.0];
+                [NSGraphicsContext setCurrentContext:previousContext];
+                if (gLeftImageRef)
+                    CGImageRelease(gLeftImageRef);
+                gLeftImageRef = CGBitmapContextCreateImage(gLeftContext);
+                CGContextDrawImage(myCGContext, NSRectToCGRect(NSMakeRect(index * _fontWidth, (_maxRow - 1 - r) * _fontHeight,
+                                                                          _fontWidth, _fontHeight)), gLeftImageRef);
             }
         }
         glyphOffset += runGlyphCount;
@@ -719,5 +778,12 @@ static NSImage *gLeftImage;
     } else if ([keyPath isEqualToString:@"showsHiddenText"]) {
         [self refreshHiddenRegion];
     }
+}
+
+- (void)dealloc {
+    if (_backingImage)
+        CGImageRelease(_backingImage);
+    if (_backingContext)
+        CGContextRelease(_backingContext);
 }
 @end
