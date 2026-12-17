@@ -447,3 +447,15 @@ welly/
   `lite` 分支保留未删（與 master 同指）；`blacklist-feature` 不受影響。
   本機 master 領先 origin/master 11 個 commit，**未推送**。後續開發請直接
   在 master 進行。
+- 2026-12-18：App 圖標更新（v11 深色版定案整合）。設計迭代 v2–v11 與預覽圖在
+  /tmp/welly_icons/（v11 腳本 /tmp/welly_icon_v11.swift、正式渲染
+  /tmp/welly_icon_v11_final.swift，須 `swift -module-cache-path` 執行）。定案設計：
+  使用者提供參考圖取樣的深青藍漸層底（#2D5466→#081D2C）＋紅圖釘鉚住的磨砂白紙
+  ＋約 9° 斜的 `#`（BBS 佈告欄符號）。整合方式：向量原生渲染 16–1024 後覆蓋
+  `AppIcon.appiconset` 10 個 PNG（Contents.json／pbxproj／Info.plist 皆不動；圖標
+  全由 asset catalog 提供，無 CFBundleIconFile）。設定視窗 Connection 頁圖標為
+  `[NSImage imageNamed:@"NSApplicationIcon"]`（DBPrefsWindowController.m:141），
+  自動跟新、無需另改。舊圖備份 /tmp/welly_icons/old_appicon_backup/（git 亦可
+  回復）。xcodebuild Debug BUILD SUCCEEDED。注意：16px 靠白卡＋紅針輪廓辨識，
+  實機若嫌細可再渲染加粗切割版只覆蓋 16/32。README「Changes in this fork」
+  已加一行。

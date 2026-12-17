@@ -57,6 +57,7 @@ We fully respect your privacy. All your data, such as your passwords and bookmar
 - Fixed black title bar on recent macOS versions (opaque window with the standard window background).
 - Removed the IP geolocation feature (IP tooltip, hover highlight box, and the bundled 25.7MB QQWry.dat database).
 - Removed the emoticon feature (emoticons panel, menu/toolbar/Touch Bar entries, and the "Save as Emoticon" contextual menu item).
+- Redesigned the app icon: deep-teal gradient with a frosted pinned sheet and a slanted `#` glyph (BBS bulletin-board motif); all sizes rendered vector-native.
 
 ## Note
 
