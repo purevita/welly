@@ -58,6 +58,7 @@ We fully respect your privacy. All your data, such as your passwords and bookmar
 - Removed the IP geolocation feature (IP tooltip, hover highlight box, and the bundled 25.7MB QQWry.dat database).
 - Removed the emoticon feature (emoticons panel, menu/toolbar/Touch Bar entries, and the "Save as Emoticon" contextual menu item).
 - Redesigned the app icon: deep-teal gradient with a frosted pinned sheet and a slanted `#` glyph (BBS bulletin-board motif); all sizes rendered vector-native.
+- Preferences toolbar icons now use SF Symbols (gearshape / terminal / paintpalette), which adapt to light and dark mode automatically. The Fonts tab uses a custom template "A" glyph instead, because the text-based `textformat` symbol renders its sample text localized (e.g. "格式" in Chinese locales).
 
 ## Note
 

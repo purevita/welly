@@ -459,3 +459,17 @@ welly/
   回復）。xcodebuild Debug BUILD SUCCEEDED。注意：16px 靠白卡＋紅針輪廓辨識，
   實機若嫌細可再渲染加粗切割版只覆蓋 16/32。README「Changes in this fork」
   已加一行。
+- 2026-12-18：設定視窗四頁圖標改 SF Symbols（使用者定案，取代前一則備註中
+  Connection 頁 NSApplicationIcon 的現況）：`DBPrefsWindowController.m` addView 由
+  legacy `imageNamed:` 改為 `[NSImage imageWithSystemSymbolName:accessibilityDescription:]`：
+  gearshape／terminal／textformat／paintpalette，template image 自動適配深淺色。
+  陷阱：Obj-C 類別方法為 `imageWithSystemSymbolName:accessibilityDescription:`，**沒有**
+  `initWithSystemSymbolName:`（Swift `NSImage(systemSymbolName:)` 才對映 init 形式；Obj-C
+  用 init 名會報 no visible @interface）。預覽 /tmp/welly_icons/prefs_sf4_{light,dark}.png
+  僅 Raster 比對用；實機 toolbar 向量 Retina 渲染。BUILD SUCCEEDED。
+- 2026-12-18：修正設定視窗「字型」頁圖標顯示「格式」二字。根因：SF Symbols
+  `textformat` 為文字類符號，NSToolbar 渲染時示例文字隨系統語言在地化（中文環境
+  顯示「格式」；影像本身實為 "Aa"，headless 渲染已證實）。修法：新增靜態 helper
+  `WellyFontsSymbolImage`（drawingHandler 描邊 "A"、template=YES，深淺色自動適配、
+  純圖形不受語言影響，線寬 1.5 比照 SF Symbols 風格）；其餘三頁維持 SF Symbols。
+  xcodebuild Debug BUILD SUCCEEDED。
