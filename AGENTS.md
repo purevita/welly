@@ -439,3 +439,11 @@ welly/
   本次移除後即消失；若日後重做，設計與參數見前兩則備註（逐色 OKLCH、sender-aware
   toggle、binding-only 按鈕陷阱、NSView 無 setEnabled: 需 cast NSControl）。
   README「Changes in this fork」已同步移除夜間模式條目。
+- 2026-12-17：精簡計畫正式結束，**lite 已併回 master**（fast-forward，兩者同指
+  42035eb）。本輪 commit：2ae62b4（舊版 ANSI 色盤預設＋重繪記憶體修復＋
+  Restore Defaults 按鈕，即本檔前數則備註的所有工作）、42035eb（删除
+  HANDOFF.md——lite 精簡交接文件，精簡既廢故移除）。master 現為唯一主線，
+  狀態＝無 IP 地理位置、無表情符號（使用者確認接受）＋本輪新工作。
+  `lite` 分支保留未删（與 master 同指）；`blacklist-feature` 不受影響。
+  本機 master 領先 origin/master 11 個 commit，**未推送**。後續開發請直接
+  在 master 進行。
