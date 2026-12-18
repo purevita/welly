@@ -127,3 +127,55 @@
 
 **不動清單**：A-5（calibrated 色路径＝目前外觀的基礎）、
 `MEMORY_COLOR_NOTES.md` 記載的渲染機制（已現代化完成）。
+
+## E. 架構層施工規劃（B 組）
+
+### 施工原則
+- 先修安全、再動主路徑、最後碰核心；每階段独立成支、build＋實測通過才進下一階段。
+- 分支流程：自 `author-minimal` 另開主題分支（如 `modernize-ssh`）施工，
+  完成並通過實測後以 `git merge --no-ff` 併回 `author-minimal`（保留分支記錄）。
+
+### 階段與工時
+| 階段 | 項目 | 工時估計 | 備註 |
+|---|---|---|---|
+| 1 | B-1 SSH 重构（系統 ssh＋accept-new） | 2–4 h | master `44694f4` 有已驗證 patch |
+| 2 | B-2 websocat → URLSessionWebSocketTask | 8–16 h | 保留 websocat 後備路徑 until 實測穩定 |
+| 3 | B-3 nc＋pty → 原生 TCP（NWConnection） | 16–32 h | 全連線型別回归測試 |
+| 順手 | WLConnection.h 耦合清理 | 0.5 h | 先確認無隱性依赖 |
+
+### B-1 詳細計畫（SSH 重构，移植 master `44694f4` 之 SSH 部分）
+
+**問題陳述**
+- `WLPTY.m:94`：`StrictHostKeyChecking=no` → MITM 風險。
+- 密碼經 plink `-pw` 走命令列 → `ps` 可见（另一風險）。
+- vendored `plink` 為 2008 年二進位；ssh1 邏輯過時。
+
+**修改範圍**
+1. `Welly/WLPTY.m`：
+   - `ssh://`／`ssh1://`／`ssh2://` 統一導向系統 ssh（ssh1:// 僅保留前缀辨識，
+     相容舊站台資料；系統 ssh 只会 negotiate SSH-2）。
+   - 指令改 `/usr/bin/ssh -o StrictHostKeyChecking=accept-new`
+     （有 identity file 時加 `-i <file>`）；fmt 改 `%@%@ -p %4$@ -x %3$@`。
+   - 子程序內：取代 plink 的 `-proxycmd` 區塊為 ssh 的
+     `-o ProxyCommand=<proxyCommand>`；新增
+     `-o UserKnownHostsFile="<tmpDirectory>/known_hosts"`（跨啟動持久驗證）。
+   - 移除 `-pw <password>` 命令列密碼。
+   - envp：`PUTTYDIR=...` → `PATH=/usr/bin:/bin:/usr/sbin:/sbin`。
+2. `Welly/WLConnection.m`：
+   - `connect` 后的 login 呼叫：移除「ssh 跳過 login」條件（master 同構），
+     改由 login 内部判斷。
+   - `login`：ssh 跳過送用户名（用户名来自位址如 `bbs@ptt.cc`）；
+     密码改經連線送出（`sendMessage:`＋CR；pty 為 raw mode 無本地 echo，
+     緩衝至 ssh 讀取）。
+   - **保留**作者版 SecKeychain `findPassword`（SecItem 遷移為獨立項 A-2）。
+3. `Welly.xcodeproj/project.pbxproj`：移除 plink 資源參照。
+4. 刪除 `Welly/Resources/plink`。
+
+**不在 B-1 範圍**（獨立項目）：SecItem 遷移（A-2）、自動回覆移除、
+Default Client 移除、Help Book 移除、代理設定 UI 变更。
+
+**驗證**
+- xcodebuild Debug BUILD SUCCEEDED。
+- 實測（使用者）：`ssh://bbs@ptt.cc` 密码登入（master 曾於 2026-12-16 驗證同機制）；
+  重開 app 後 second login 應免再次確認 host key（known_hosts 持久）；
+  `ps aux | grep ssh` 確認命令列無密碼。
