@@ -20,12 +20,21 @@
   的未使用 import 仍留待 A-7）。xcodebuild 通過；使用者 GUI 實測通過
   （右鍵選單無 Spotlight、其餘項目正常）。
 
-### A-2. `SecKeychain*` 舊 Keychain API — 建議移植 SecItem（優先高）
+### A-2. `SecKeychain*` 舊 Keychain API — ✅ 已完成（2026-12-19，`migrate-secitem` 分支）
 - 位置：`Welly/WLConnection.m`（findPassword）、`Welly/WLSitesPanelController.m`（confirmPassword:）。
 - 問題：SecKeychain 系列為遠古 API（10.6 前主流），僅靠相容性存活。
 - 參照：master `9db107f` 已驗證迁移到 `SecItemCopyMatching/Add/Delete`
   （service="Welly"、account=站台位址的約定不變，舊密碼免迁移）。
 - 工作量：小中（master 有現成 patch 可移植）。
+- **完成記錄**：移植 master `9db107f` patch。
+  `findPassword` 改 `SecItemCopyMatching`（`kSecClassGenericPassword`＋
+  `kSecReturnData`＋`kSecMatchLimitOne`，`__bridge_transfer` 將 CFData 所有權
+  交 ARC）；`confirmPassword:` 改 `SecItemDelete`(query) → 密碼非空時
+  `SecItemAdd`（保留「先刪後加」語義；留空＝只刪除，等同清除 stored 密碼）。
+  Keychain 約定不變：service=`"Welly"`、account=站台位址精確字串，
+  舊密碼免遷移直接可讀；`_password` 仍為 NSData，`WLConnection.m` 的
+  >60 bytes 私鑰 heuristic 不受影響。全專案已無 `SecKeychain` 引用。
+  xcodebuild Debug BUILD SUCCEEDED；使用者 GUI 實測通過（2026-12-19）。
 
 ### A-3. LaunchServices 舊 API — 建議移除死功能（優先中）
 - 位置：`Welly/DBPrefsWindowController.m`（`LSSetDefaultHandlerForURLScheme` 等）。
