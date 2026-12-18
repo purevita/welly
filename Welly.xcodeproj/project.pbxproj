@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		1005436E25620BBC000AFC25 /* websocat in Resources */ = {isa = PBXBuildFile; fileRef = 1005436D25620BBC000AFC25 /* websocat */; };
-		1096482924B9913600342321 /* plink in Resources */ = {isa = PBXBuildFile; fileRef = 1096482824B9913600342321 /* plink */; };
 		109AEA3324C3E2E100228B3B /* WLTouchBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 109AEA3224C3E2E100228B3B /* WLTouchBarController.m */; };
 		10FB94A424DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 10FB94A324DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.m */; };
 		9C034A221F43077500C55BA2 /* Preferences.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9C034A241F43077500C55BA2 /* Preferences.xib */; };
@@ -99,7 +98,6 @@
 /* Begin PBXFileReference section */
 		1005436D25620BBC000AFC25 /* websocat */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.executable"; name = websocat; path = Resources/websocat; sourceTree = "<group>"; };
 		1056986224A86EA900E22B4B /* Welly.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Welly.entitlements; sourceTree = "<group>"; };
-		1096482824B9913600342321 /* plink */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.executable"; name = plink; path = Resources/plink; sourceTree = "<group>"; };
 		109AEA3124C3E2E100228B3B /* WLTouchBarController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WLTouchBarController.h; sourceTree = "<group>"; };
 		109AEA3224C3E2E100228B3B /* WLTouchBarController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WLTouchBarController.m; sourceTree = "<group>"; };
 		10FB94A224DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WLUserNotificationCenterDelegate.h; sourceTree = "<group>"; };
@@ -513,7 +511,6 @@
 				9CC8E70A1F42BD2600737A3E /* Images */,
 				9CC8E71F1F42BF8F00737A3E /* Plists */,
 				9CC8E7201F42C00500737A3E /* Strings */,
-				1096482824B9913600342321 /* plink */,
 				1005436D25620BBC000AFC25 /* websocat */,
 				9C92088B1F42DFBF00A456D0 /* QQWry.dat */,
 				9C92088D1F42DFBF00A456D0 /* Whit.aiff */,
@@ -669,7 +666,6 @@
 				9C034A221F43077500C55BA2 /* Preferences.xib in Resources */,
 				F07832BC27DBF82F00220034 /* Credits.rtf in Resources */,
 				9C92088F1F42DFBF00A456D0 /* QQWry.dat in Resources */,
-				1096482924B9913600342321 /* plink in Resources */,
 				9CC8E73C1F42C13B00737A3E /* EmoticonsPanel.xib in Resources */,
 				9C56AE301F49743C00B1D462 /* Images.xcassets in Resources */,
 				9CC8E72E1F42C12D00737A3E /* contextualMenuItems.plist in Resources */,
