@@ -62,7 +62,7 @@
   持久 known_hosts（Application Support/tmp），移除 vendored plink 與 ssh1 邏輯。
 - 工作量：中。
 
-### B-2. `websocat` → 原生 `URLSessionWebSocketTask`（優先中）
+### B-2. `websocat` → 原生 `URLSessionWebSocketTask`（優先中）——✅ 已完成（2026-12-19，見 §E 完成記錄）
 - 理由：WebSocket 是 PTT 現在的主要連線方式；移除外部二進位可简化
   沙盒、公證、散布（見 C-4），並 better 整合代理設定。
 - 工作量：大（須整合進 WLPTY/連線層）。目前能用，可 xếp 後。
@@ -211,3 +211,45 @@ Default Client 移除、Help Book 移除、代理設定 UI 变更。
    （可由此判斷：ps 路徑為容器路徑＝建立成功）。
 5. **README 同步**：第 7 行 "SSH (Version 1 & 2)" 改為 "SSH"
    （ssh1:// 僅保留前綴辨識相容舊站台資料；系統 ssh 只講 SSH-2）。
+
+### B-2 完成記錄（2026-12-19）
+
+**狀態**：✅ 完成。`modernize-websocket` 分支以 `--no-ff` 併回 `author-minimal`
+（merge commit `ac7ed72`；分支內 commits：`93103bd` 原生 WebSocket 傳輸、
+`6e9acc7` 移除 websocat 二進位與舊路徑）。
+
+**驗證結果**（2026-12-19 使用者實測，全部通過）
+- xcodebuild Debug BUILD SUCCEEDED。
+- `wss://puritylife@ws.ptt.cc/bbs` 自動登入成功、畫面顯示正常。
+- `ps aux | grep websocat` 無 websocat 程序（證明走原生路徑）。
+- Cmd+R 重連正常。
+- 後備切換測試通過（切回 websocat 再切回原生；`NativeWebSocket` 鍵確認已自
+  domain 刪除）。
+- Idle soak 通過（連線閒置無異常斷線）。
+- R1 風險（Origin header 是否為閘門必要條件）解除：`Origin: app://welly`
+  獲得 ptt.cc 閘門接受。
+
+**實作要點**（`Welly/WLPTY.m`）
+1. ObjC API 命名陷阱：SDK 內為 `NSURLSessionWebSocketTask`／
+   `NSURLSessionWebSocketMessage`／`NSURLSession`（非 Swift 風格的
+   `URLSession`／`NSWebSocketTask`）；close code 列舉為
+   `NSURLSessionWebSocketCloseCodeNormalClosure`。
+2. 此 SDK 無 `sendMessageWithData:`：須以
+   `[[NSURLSessionWebSocketMessage alloc] initWithData:]` 包裝後走
+   `sendMessage:completionHandler:`。
+3. 回呼生命週期：weak/strong capture 避免 retain cycle；以 generation 檢查
+   （`task != strongSelf->_wsTask`）忽略 close/reconnect 後的過期回呼。
+4. 送出序列化：marshal 至主執行緒確保順序。
+5. 使用 ephemeral session ＋顯式 `connectionProxyDictionary`
+   （空字典＝直接連線，不使用系統代理），行為對齊原 websocat 路徑。
+6. 用户名由 WLConnection 的 login 當連線數據送出，閘門不使用 userinfo。
+
+**後續處置**
+- 原生路徑經實測穩定後，已將 websocat **整套移除**（`6e9acc7`）：
+  vendored 二進位（3.9MB）、pbxproj 資源參照、parse 的 SC_WEBSOCKET 路徑、
+  `nativeWebSocketEnabled` 開關、Credits.rtf 致謝（三份 lproj）。
+  **不再保留後備路徑**；若未來 WebSocket 連線異常，應修復原生路徑，
+  或自 git 歷史（`93103bd` 時期）還原 websocat 後備。
+- 容器 plist 孤兒鍵清理：`BlacklistEnabled`（黑名單版本殘留）與
+  `ConvertFullwidthToHalfwidth`（兩分支代碼均已不讀取）已刪除；
+  `FullToHalf`／`NightMode`／`SoftColor` 為 master 分支功能鍵，保留。
