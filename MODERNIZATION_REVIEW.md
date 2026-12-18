@@ -95,10 +95,21 @@
 
 ## C. 系統功能與散布
 
-### C-1. Help Book — 建議移除（優先中）
+### C-1. Help Book — ✅ 已完成（2026-12-19，直接於 `author-minimal` 施工）
 - 位置：`Welly/Info.plist`（`CFBundleHelpBook*`）＋ `Welly/Help/`（約 40 檔）＋ Help 選單。
 - 理由：legacy 技術；內容為 2008 年文件，多半過時。master `44694f4`（B-3）已移除。
 - 工作量：小。
+- **完成記錄**：移植 master `44694f4` 之 Help Book 部分：
+  `Info.plist` 移除 `CFBundleHelpBookFolder`／`CFBundleHelpBookName` 鍵；
+  刪除 `Welly/Help/` 全目錄（49 檔）；pbxproj 移除四處資源參照
+  （PBXBuildFile／PBXFileReference／group 成員／Resources phase）；
+  `MainMenu.xib` 移除 Help 選單項（id 103，含 `showHelp:`）；
+  zh-Hant／zh-Hans `MainMenu.strings` 清除 103／106／111 孤兒條目
+  （master 當時未清，此次一併清理）。
+  **未動**：`WLButtonAreaHotspotHandler` 的站台內「求助[h]」按鈕
+  （BBS 站台功能，與 Help Book 無關）；master 同 commit 的 Auto Reply
+  移除屬其他項目，不跟進。xcodebuild Debug BUILD SUCCEEDED；
+  使用者 GUI 實測通過（2026-12-19：選單列無 Help、其餘選單正常）。
 
 ### C-2. Touch Bar — 可移除（優先低）
 - 位置：`Welly/WLTouchBarController.*`。硬體已停產（2022 後 Mac 皆無 Touch Bar）。
