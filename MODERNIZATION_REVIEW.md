@@ -1,0 +1,129 @@
+# Welly 現代化評估（貼合 macOS 27）
+
+> 分支：`author-minimal`（基點：上游作者最後版本 `9ff2f7f`）。
+> 方法：靜態程式碼掃描＋既有實測記錄；標「目前可用」者以現行 build 可執行為據，
+> 未逐項做執行期驗證。最後更新：2026-12-18。
+> 關聯文件：`MEMORY_COLOR_NOTES.md`（洩漏修復與色域對齊記錄）。
+
+## A. Deprecated API（直接可換）
+
+### A-1. 私有 API `HISearchWindowShow` — 建議移除（優先高）
+- 位置：`Welly/WLContextualMenuManager.m`（右鍵選單「Search in Spotlight」）。
+- 問題：私有 API——App Store 拒收風險；新系統可能已失效。
+- 參照：master `435eb87`（C-6）已移除，含三語字串清理。
+- 工作量：小。
+
+### A-2. `SecKeychain*` 舊 Keychain API — 建議移植 SecItem（優先高）
+- 位置：`Welly/WLConnection.m`（findPassword）、`Welly/WLSitesPanelController.m`（confirmPassword:）。
+- 問題：SecKeychain 系列為遠古 API（10.6 前主流），僅靠相容性存活。
+- 參照：master `9db107f` 已驗證迁移到 `SecItemCopyMatching/Add/Delete`
+  （service="Welly"、account=站台位址的約定不變，舊密碼免迁移）。
+- 工作量：小中（master 有現成 patch 可移植）。
+
+### A-3. LaunchServices 舊 API — 建議移除死功能（優先中）
+- 位置：`Welly/DBPrefsWindowController.m`（`LSSetDefaultHandlerForURLScheme` 等）。
+- 問題：「Default Telnet/SSH Client」為死功能（新系統早已無效）。
+- 參照：master `44694f4`（B-1）已整段移除。
+- 工作量：小。
+
+### A-4. `NSKeyedArchiver archivedDataWithRootObject:`／`NSUnarchiver unarchiveObjectWithData:` — 建議更換（優先中）
+- 位置：`Welly/WLGlobalConfig.m`（myColorSupport 分類，存色）、`Welly/WLSitesPanelController.m`（站台資料存檔）。
+- 問題：10.14 起 deprecated；未来方向是 secure coding 強制化。
+- 風險：更換時須處理舊存色／舊站台資料的遷移路徑（NSColor 支援 NSSecureCoding，
+  但 defaults 中既有資料為舊格式归档）。
+- 工作量：小中（含遷移測試）。
+
+### A-5. `NSCalibratedRGBColorSpace` — ⚠️ 切勿動
+- 位置：`Welly/WLGlobalConfig.m`、`Welly/WLAnsiColorOperationManager.m`。
+- 說明：虽 deprecated，但目前顏色路徑正依賴它：色盤存 calibrated 值、
+  繪製時 raw 分量寫入 sRGB context ＝ 舊版實際外觀（見 `MEMORY_COLOR_NOTES.md`）。
+  改它＝改外觀。除非重新設計顏色，否則保留。
+
+### A-6. `lockFocus` 殘餘 — 可忽略
+- 位置：`Welly/WLEditingCursorMoveHotspotHandler.m`（僅 `+initialize` 執行一次，洩漏約 1KB）。
+- 主要洩漏熱點（WLTermView／WLAsciiArtRender）已於 `1c52ecd` 清除。
+
+### A-7. Carbon import 清理 — 瑣事
+- `Welly/WLTerminalView.m`：只 import 未使用，可刪。
+- `Welly/WLContextualMenuManager.m`：為私有 API 而 import，隨 A-1 一併移除。
+
+## B. 架構層（大改，依需求評估）
+
+### B-1. 核心架構：外部程序＋pty 封装（2008 年設計）
+- 現狀（`Welly/WLPTY.m`）：fork＋`execve`＋`ioctl(TIOCPKT)`＋`cfmakeraw` 直操 tty，
+  以 detached NSThread readLoop 讀取：
+  - Telnet → `/usr/bin/nc`
+  - SSH → bundled `plink`（或 `/usr/bin/ssh`）
+  - WebSocket → bundled `websocat`
+- ⚠️ **安全發現**：`WLPTY.m:94` 的 `ssh://` 路徑使用
+  `StrictHostKeyChecking=no` —— 有 MITM 風險。
+- **建議（優先高）**：移植 master `44694f4` 的 SSH 重构：
+  統一用系統 `/usr/bin/ssh`＋`StrictHostKeyChecking=accept-new`＋
+  持久 known_hosts（Application Support/tmp），移除 vendored plink 與 ssh1 邏輯。
+- 工作量：中。
+
+### B-2. `websocat` → 原生 `URLSessionWebSocketTask`（優先中）
+- 理由：WebSocket 是 PTT 現在的主要連線方式；移除外部二進位可简化
+  沙盒、公證、散布（見 C-4），並 better 整合代理設定。
+- 工作量：大（須整合進 WLPTY/連線層）。目前能用，可 xếp 後。
+
+### B-3. `nc`＋pty → 原生 TCP（`NWConnection`）（優先低中）
+- 最徹底的現代化，但觸動連線核心（WLPTY/feeds 全鏈），工作量極大。
+- 注意：依赖 `/usr/bin/nc` 本身是脆弱假設（Apple 已整簡 nc 功能）。
+- 建議：僅在 B-1/B-2 完成後、且愿意承担回归風險時考慮。
+
+### B-4. `MMTabBarView.framework` — 觀察
+- 2008 年閉源第三方框架（內嵌 `Welly/Frameworks/`），無法修改；
+  若在新系統出現問題只能替換（工作量極大：整個 tab UI）。
+- 另：`WLConnection.h` import MMTabBarView——連線層耦合 tab 框架（架構瑕疵，cosmetic）。
+
+## C. 系統功能與散布
+
+### C-1. Help Book — 建議移除（優先中）
+- 位置：`Welly/Info.plist`（`CFBundleHelpBook*`）＋ `Welly/Help/`（約 40 檔）＋ Help 選單。
+- 理由：legacy 技術；內容為 2008 年文件，多半過時。master `44694f4`（B-3）已移除。
+- 工作量：小。
+
+### C-2. Touch Bar — 可移除（優先低）
+- 位置：`Welly/WLTouchBarController.*`。硬體已停產（2022 後 Mac 皆無 Touch Bar）。
+- 保留不礙事（程式碼仍在），移除可减載。工作量：小。
+
+### C-3. Dark mode／NSAppearance — 用戶有感（優先中）
+- 現狀：無暗色模式支援（xib 固定顏色＋自訂終端色盤）。
+- 參照：master 有夜間模式／color scheme 的未提交 WIP（`WLColorSchemeManager`）可參考。
+- 工作量：中到大。注意與色盤資料（存色）的互動——見 master 的教訓
+  （夜間模式下改色會把夜間色存為新基準，需警告或禁用）。
+
+### C-4. 公證／散布 — 視目標而定
+- Entitlements 現僅 `app-sandbox`＋`network.client`：本機執行 OK。
+- 若欲上 MAS／公證散布：需 hardened runtime；且 **bundled 的 plink／websocat
+  二進位是公證痛點**（又一條改原生網路的理由，見 B-2/B-3）。
+
+### C-5. SF Symbols 圖標 — 可選
+- master `9771350` 已做 Preferences 工具列；可移植。純外觀。
+
+## D. 程式碼模式（低優先，cosmetic）
+
+- `SynthesizeSingleton.h`：`@synchronized` 巨集 → `dispatch_once`。
+- 舊式手動 `@synthesize`／手写 accessor：約 8 檔、各數處——局部一致性優先，不大改。
+- `WLGlobalConfig` KVO 機制失效（setter 不 fire willChange/didChange，
+  observeKeys 還有 `showHiddenText` 拼寫錯誤）：現代化＝改通知模式或修 setter。
+  注意：多處observer（含 WLTermView）依賴它，修改前需全鏈盤點。
+- `WLPTY.m` detached NSThread readLoop／`TIOCPKT`：老式但穩定，可隨 B 組重構一併處理。
+
+## 建議執行順序
+
+| # | 項目 | 工作量 | 優先 |
+|---|---|---|---|
+| 1 | B-1 SSH 重构（含修 `StrictHostKeyChecking=no`、移除 plink） | 中 | 高 |
+| 2 | A-1 移除私有 API Spotlight | 小 | 高 |
+| 3 | A-2 SecItem 遷移 | 小中 | 高 |
+| 4 | C-1 移除 Help Book | 小 | 中 |
+| 5 | A-3 移除 Default Client 死功能 | 小 | 中 |
+| 6 | A-4 NSKeyedArchiver 更換（含遷移） | 小中 | 中 |
+| 7 | C-3 Dark mode | 中大 | 中 |
+| 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 |
+| 9 | B-2 websocat 原生／B-4 MMTabBarView 替換／B-3 原生 TCP | 大 | 觀察 |
+
+**不動清單**：A-5（calibrated 色路径＝目前外觀的基礎）、
+`MEMORY_COLOR_NOTES.md` 記載的渲染機制（已現代化完成）。
