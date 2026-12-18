@@ -83,16 +83,6 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLSitesPanelController)
                                    encoding:WLGBKEncoding
                                ansiColorKey:YLEscEscANSIColorKey]
         inSitesAtIndex:self.countOfSites];
-    [self insertObject:[WLSite siteWithName:@"未名空间"
-                                    address:@"107.23.37.111"
-                                   encoding:WLGBKEncoding
-                               ansiColorKey:YLEscEscANSIColorKey]
-        inSitesAtIndex:self.countOfSites];
-    [self insertObject:[WLSite siteWithName:@"大话西游BBS"
-                                    address:@"bbs.zixia.net"
-                                   encoding:WLGBKEncoding
-                               ansiColorKey:YLEscEscANSIColorKey]
-        inSitesAtIndex:self.countOfSites];
     [self insertObject:[WLSite siteWithName:@"批踢踢實業坊"
                                     address:@"ssh://bbs@ptt.cc"
                                    encoding:WLBig5Encoding

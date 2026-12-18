@@ -21,6 +21,7 @@
 #include <unistd.h>
 #include <termios.h>
 #import <CFNetwork/CFNetwork.h>
+#import <Network/Network.h>
 #import "WLGlobalConfig.h"
 #import "WLPTY.h"
 #import "WLProxy.h"
@@ -37,6 +38,11 @@
     NSURLSessionWebSocketTask *_wsTask;
     NSURLSession *_wsSession;
     NSOperationQueue *_wsQueue;
+    // 原生 TCP 路徑（B-3）狀態
+    BOOL _tcpMode;
+    nw_connection_t _tcpConnection;
+    dispatch_queue_t _tcpQueue;
+    NSInteger _tcpGeneration;
 }
 
 + (NSString *)parse:(NSString *)addr withIdentityFile:(NSString *)identityFile {
@@ -57,57 +63,30 @@
             }
         }
     }
-    // check protocol
-    enum {SC_TELNET, SC_SSH} scheme = SC_TELNET;
+    // 只有 SSH 位址會進入此方法：Telnet 已改走原生 TCP 路徑、
+    // WebSocket 改走原生 WS 路徑。ssh1:// 僅保留相容舊站台資料，
+    // 系統 ssh 只 Negotiate SSH-2。
     NSString *port = nil;
-    if ([addr.lowercaseString hasPrefix:@"ssh://"] ||
-        [addr.lowercaseString hasPrefix:@"ssh1://"] ||
-        [addr.lowercaseString hasPrefix:@"ssh2://"]) {
-        // ssh1:// is only kept for compatibility with old site data;
-        // the system ssh will only negotiate SSH-2 anyway
-        scheme = SC_SSH;
-        range = [addr rangeOfString:@"://"];
+    range = [addr rangeOfString:@"://"];
+    if (range.length > 0)
         addr = [addr substringFromIndex:range.location + range.length];
-    } else {
-        scheme = SC_TELNET;
-        range = [addr rangeOfString:@"://"];
-        if (range.length > 0)
-            addr = [addr substringFromIndex:range.location + range.length];
-    }
     // check port
     range = [addr rangeOfString:@":"];
     if (range.length > 0) {
         port = [addr substringFromIndex:range.location + range.length];
         addr = [addr substringToIndex:range.location];
     }
+    if (port == nil)
+        port = @"22";
     // make the command
     NSString *path;
-    NSString *fmt;
-    switch (scheme) {
-        case SC_SSH:
-            if (port == nil)
-                port = @"22";
-            if (identityFile) {
-                path = [NSString stringWithFormat:@"/usr/bin/ssh -i %@ -o StrictHostKeyChecking=accept-new",
-                        identityFile];
-                fmt = @"%@%@ -p %4$@ -x %3$@";
-            } else {
-                path = @"/usr/bin/ssh -o StrictHostKeyChecking=accept-new";
-                fmt = @"%@%@ -p %4$@ -x %3$@";
-            }
-            break;
-        case SC_TELNET:
-        default:
-            path = @"/usr/bin/nc";
-            if (port == nil)
-                port = @"23";
-            range = [addr rangeOfString:@"@"];
-            // remove username for telnet
-            if (range.length > 0)
-                addr = [addr substringFromIndex:range.location + range.length];
-            // "-" before the port number forces the initial option negotiation
-            fmt = @"%@%@ %@ %@";
+    if (identityFile) {
+        path = [NSString stringWithFormat:@"/usr/bin/ssh -i %@ -o StrictHostKeyChecking=accept-new",
+                identityFile];
+    } else {
+        path = @"/usr/bin/ssh -o StrictHostKeyChecking=accept-new";
     }
+    NSString *fmt = @"%@%@ -p %4$@ -x %3$@";
     NSString *r = [NSString stringWithFormat:fmt, path, options, addr, port];
     return r;
 }
@@ -126,6 +105,20 @@
 }
 
 - (void)close {
+    if (_tcpMode) {
+        _tcpMode = NO;
+        _tcpGeneration += 1; // 使目前連線的所有回呼失效
+        if (_closedByUser)
+            return;
+        _closedByUser = YES;
+        nw_connection_t connection = _tcpConnection;
+        _tcpConnection = nil;
+        _tcpQueue = nil;
+        if (connection != NULL)
+            nw_connection_cancel(connection);
+        [_delegate protocolDidClose:self];
+        return;
+    }
     if (_nativeMode) {
         _nativeMode = NO;
         if (_closedByUser)
@@ -165,6 +158,10 @@
     // WebSocket 原生路徑：不使用 forkpty
     if ([WLPTY isWebSocketAddress:addr])
         return [self connectNativeWebSocket:addr];
+
+    // B-3：非 SSH 位址（Telnet）改走原生 TCP 路徑，不使用 forkpty／nc
+    if (![WLPTY isSSHAddress:addr])
+        return [self connectNativeTCP:addr];
 
     char slaveName[PATH_MAX];
     struct termios term;
@@ -242,6 +239,12 @@
     NSString *trimmed = [addr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
     NSString *lower = [trimmed lowercaseString];
     return [lower hasPrefix:@"ws://"] || [lower hasPrefix:@"wss://"];
+}
+
++ (BOOL)isSSHAddress:(NSString *)addr {
+    NSString *trimmed = [addr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+    NSString *lower = [trimmed lowercaseString];
+    return [lower hasPrefix:@"ssh://"] || [lower hasPrefix:@"ssh1://"] || [lower hasPrefix:@"ssh2://"];
 }
 
 - (BOOL)connectNativeWebSocket:(NSString *)addr {
@@ -333,6 +336,120 @@
     }
 }
 
+- (BOOL)connectNativeTCP:(NSString *)addr {
+    // 位址若含空格，第一段之後是選項，原生路徑忽略
+    NSString *addrString = [addr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+    NSRange spaceRange = [addrString rangeOfString:@" "];
+    if (spaceRange.location != NSNotFound)
+        addrString = [addrString substringToIndex:spaceRange.location];
+    // 去掉 scheme 前綴（telnet:// 或無前綴）
+    NSRange schemeRange = [addrString rangeOfString:@"://"];
+    if (schemeRange.location != NSNotFound)
+        addrString = [addrString substringFromIndex:schemeRange.location + schemeRange.length];
+    // 去掉用户名（與舊 nc 路徑一致；用户名由 WLConnection 的 login 當連線數據送出）
+    NSRange atRange = [addrString rangeOfString:@"@"];
+    if (atRange.location != NSNotFound)
+        addrString = [addrString substringFromIndex:atRange.location + atRange.length];
+    // 拆分 host:port，預設 23
+    NSString *host = addrString;
+    NSString *port = @"23";
+    NSRange colonRange = [addrString rangeOfString:@":"];
+    if (colonRange.location != NSNotFound) {
+        host = [addrString substringToIndex:colonRange.location];
+        port = [addrString substringFromIndex:colonRange.location + colonRange.length];
+        if (port.length == 0)
+            port = @"23";
+    }
+    if (host.length == 0) {
+        NSLog(@"WLPTY: invalid Telnet address: %@", addr);
+        [_delegate protocolDidClose:self];
+        return NO;
+    }
+
+    nw_endpoint_t endpoint = nw_endpoint_create_host(host.UTF8String, port.UTF8String);
+    if (endpoint == NULL) {
+        NSLog(@"WLPTY: failed to create endpoint for %@:%@", host, port);
+        [_delegate protocolDidClose:self];
+        return NO;
+    }
+    // 明文 TCP（Telnet）：禁用 TLS；空的 nw_parameters_create() 沒有
+    // protocol stack， connection 會以 Invalid argument 失敗
+    nw_parameters_t parameters = nw_parameters_create_secure_tcp(NW_PARAMETERS_DISABLE_PROTOCOL,
+                                                                 NW_PARAMETERS_DEFAULT_CONFIGURATION);
+    if (parameters == NULL) {
+        NSLog(@"WLPTY: failed to create TCP parameters");
+        [_delegate protocolDidClose:self];
+        return NO;
+    }
+    _tcpConnection = nw_connection_create(endpoint, parameters);
+    if (_tcpConnection == NULL) {
+        NSLog(@"WLPTY: failed to create connection for %@:%@", host, port);
+        [_delegate protocolDidClose:self];
+        return NO;
+    }
+    _tcpMode = YES;
+    _closedByUser = NO;
+    _tcpGeneration += 1;
+    NSInteger generation = _tcpGeneration;
+
+    // 回呼队列必須在 start 前設定，否則事件回呼不會被派發
+    // （C API 不會像 Swift 版 NWConnection 自動建立队列）
+    _tcpQueue = dispatch_queue_create("com.purevita.Welly.tcp", DISPATCH_QUEUE_SERIAL);
+    nw_connection_set_queue(_tcpConnection, _tcpQueue);
+
+    __weak WLPTY *weakSelf = self;
+    nw_connection_set_state_changed_handler(_tcpConnection, ^(nw_connection_state_t state, nw_error_t error) {
+        WLPTY *strongSelf = weakSelf;
+        // generation 檢查：close／重連後的舊連線回呼（如舊連線的 cancelled）
+        // 若未擋下，會誤殺刚建立的新連線
+        if (strongSelf == nil || strongSelf->_tcpGeneration != generation)
+            return;
+        switch (state) {
+            case nw_connection_state_ready:
+                [strongSelf receiveNextTCPData];
+                break;
+            case nw_connection_state_failed:
+            case nw_connection_state_cancelled:
+                [strongSelf performSelectorOnMainThread:@selector(close) withObject:nil waitUntilDone:NO];
+                break;
+            default:
+                break;
+        }
+    });
+
+    _connecting = YES;
+    [_delegate protocolWillConnect:self];
+    nw_connection_start(_tcpConnection);
+    return YES;
+}
+
+- (void)receiveNextTCPData {
+    nw_connection_t connection = _tcpConnection;
+    if (connection == NULL)
+        return;
+    __weak WLPTY *weakSelf = self;
+    nw_connection_receive(connection, 1, 4096, ^(dispatch_data_t content, nw_content_context_t context, bool is_complete, nw_error_t error) {
+        WLPTY *strongSelf = weakSelf;
+        if (strongSelf == nil || strongSelf->_tcpConnection != connection)
+            return; // 已關閉，忽略過期回呼
+        if (content != NULL) {
+            NSMutableData *data = [NSMutableData data];
+            dispatch_data_apply(content, ^bool(dispatch_data_t region, size_t offset, const void *bytes, size_t size) {
+                [data appendBytes:bytes length:size];
+                return true;
+            });
+            if (data.length > 0)
+                [strongSelf performSelectorOnMainThread:@selector(recv:) withObject:data waitUntilDone:NO];
+        }
+        if (error != NULL || (content == NULL && is_complete)) {
+            // 錯誤或對端關閉（TCP FIN）：結束連線
+            [strongSelf performSelectorOnMainThread:@selector(close) withObject:nil waitUntilDone:NO];
+            return;
+        }
+        [strongSelf receiveNextTCPData];
+    });
+}
+
 - (void)receiveNextWebSocketMessage {
     NSURLSessionWebSocketTask *task = _wsTask;
     if (task == nil)
@@ -373,6 +490,33 @@
 }
 
 - (void)send:(NSData *)data {
+    if (_tcpMode) {
+        if (_closedByUser || _connecting || _tcpConnection == NULL)
+            return;
+        if (![NSThread isMainThread]) {
+            // 統一在主執行緒送出，確保訊息順序
+            [self performSelectorOnMainThread:@selector(send:) withObject:data waitUntilDone:NO];
+            return;
+        }
+        [_delegate protocolWillSend:self data:data];
+        nw_connection_t connection = _tcpConnection;
+        __weak WLPTY *weakSelf = self;
+        // 預設 destructor 會複製 buffer，可安全使用暫態 data
+        dispatch_data_t content = dispatch_data_create(data.bytes, data.length,
+                                                       dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0),
+                                                       DISPATCH_DATA_DESTRUCTOR_DEFAULT);
+        nw_connection_send(connection, content, NW_CONNECTION_DEFAULT_STREAM_CONTEXT, false,
+                           ^(nw_error_t error) {
+            WLPTY *strongSelf = weakSelf;
+            if (strongSelf == nil || strongSelf->_tcpConnection != connection)
+                return;
+            if (error != NULL && !strongSelf->_closedByUser) {
+                NSLog(@"WLPTY: TCP send error");
+                [strongSelf performSelectorOnMainThread:@selector(close) withObject:nil waitUntilDone:NO];
+            }
+        });
+        return;
+    }
     if (_nativeMode) {
         if (_closedByUser || _connecting || _wsTask == nil)
             return;
