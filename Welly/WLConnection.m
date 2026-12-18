@@ -87,12 +87,10 @@
     [self setIsProcessing:NO];
     [self setConnected:YES];
     if ([self hasPrivateKey]) {
-        // [self removeIdentityFile];
         [NSThread detachNewThreadSelector:@selector(removeIdentityFile)
                                  toTarget:self
                                withObject:nil];
-    } else if (![_site.address hasPrefix:@"ssh"]) {
-        // [self login];
+    } else {
         [NSThread detachNewThreadSelector:@selector(login)
                                  toTarget:self
                                withObject:nil];
@@ -255,18 +253,20 @@
     @autoreleasepool {
         
         const char *account = _site.address.UTF8String;
-        // telnet; send username
-        char *pe = strchr(account, '@');
-        if (pe) {
-            char *ps = pe;
-            for (; ps >= account; --ps)
-            if (*ps == ' ' || *ps == '/')
-                break;
-            if (ps != pe) {
-                while (_feeder.cursorY <= 3)
-                    sleep(1);
-                [self sendBytes:ps+1 length:pe-ps-1];
-                [self sendBytes:"\r" length:1];
+        if (![_site.address.lowercaseString hasPrefix:@"ssh"]) {
+            // telnet; send username (ssh takes the username from the address itself)
+            char *pe = strchr(account, '@');
+            if (pe) {
+                char *ps = pe;
+                for (; ps >= account; --ps)
+                if (*ps == ' ' || *ps == '/')
+                    break;
+                if (ps != pe) {
+                    while (_feeder.cursorY <= 3)
+                        sleep(1);
+                    [self sendBytes:ps+1 length:pe-ps-1];
+                    [self sendBytes:"\r" length:1];
+                }
             }
         }
         if (_password) {
