@@ -65,8 +65,8 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
     [WLTouchBarController.sharedInstance resetItems];
     
     //[_mainWindow setHasShadow:YES];
-    [_mainWindow setOpaque:NO];
-    _mainWindow.backgroundColor = NSColor.clearColor;
+    [_mainWindow setOpaque:YES];
+    _mainWindow.backgroundColor = NSColor.windowBackgroundColor;
     
     [_mainWindow setFrameAutosaveName:@"wellyMainWindowFrame"];
     
