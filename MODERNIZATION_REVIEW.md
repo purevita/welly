@@ -253,3 +253,101 @@ Default Client 移除、Help Book 移除、代理設定 UI 变更。
 - 容器 plist 孤兒鍵清理：`BlacklistEnabled`（黑名單版本殘留）與
   `ConvertFullwidthToHalfwidth`（兩分支代碼均已不讀取）已刪除；
   `FullToHalf`／`NightMode`／`SoftColor` 為 master 分支功能鍵，保留。
+
+### B-3 施工記錄（2026-12-19，`modernize-telnet` 分支）
+
+**狀態**：✅ 主體驗證通過（2026-12-19 使用者實測：mysmth 連線／輸入／
+Cmd+R 重連連續 6 次正常、wss 回歸正常）；SSH 回歸與 `ps` 檢查待補
+（該路徑程式碼未動，風險低）。
+
+**範圍**：Telnet 路徑由 `/usr/bin/nc`＋forkpty 改為原生 `NWConnection` TCP
+（Network.framework **C API**，無 ObjC 類別）。SSH（系統 ssh＋pty）與
+WebSocket（原生 WS）路徑零改動。
+
+**實作要點**（`Welly/WLPTY.m`）
+1. `connect:` 三分支：`ws://`/`wss://` → 原生 WS（不动）；
+   `ssh://`/`ssh1://`/`ssh2://` → 現有 forkpty 路徑（不动，僅此路徑會抵達）；
+   其餘（含無前綴、`telnet://`）→ 新增 `connectNativeTCP:`。
+2. 位址解析：去 scheme 前綴、去 `user@`（與舊 nc 路徑一致，用户名由
+   WLConnection login 送出）、拆 `host:port`、預設 port 23。
+   **行為變更**：空格 separated 的 option tokens（原為 nc flags）現在被忽略，
+   與 WS 路徑一致。
+3. API 陷阱：Network.framework 在 ObjC 下是純 C API（`nw_connection_create`、
+   `nw_endpoint_create_host`、`nw_connection_receive/send`），**沒有**
+   `NWConnection` ObjC 類別（B-2 的 `NSURLSessionWebSocketTask` 是 ObjC，
+   兩者不同）。nw 物件在 ARC 下自動管理記憶體（OS_OBJECT_DECL），
+   不可手動 `nw_release`。
+4. 連線：`nw_parameters_create_secure_tcp(NW_PARAMETERS_DISABLE_PROTOCOL,
+   NW_PARAMETERS_DEFAULT_CONFIGURATION)`（明文 TCP、明確停用 TLS；
+   空的 `nw_parameters_create()` 不可用，見除錯記錄）＋`nw_connection_set_queue`
+   ＋`nw_connection_start`；state handler 於 `ready` 後啟動接收循環、
+   `failed/cancelled` 回主執行緒 `close`，並以 `_tcpGeneration` 世代計數
+   過濾重連後的舊回呼。
+5. 接收：`nw_connection_receive(1, 4096)` 循環 re-arm；`dispatch_data_apply`
+   複製內容後回主執行緒交付 `recv:`；error 或 FIN（content 空＋is_complete）
+   → 主執行緒 `close`。以 `_tcpConnection` 指標比對忽略過期回呼（同 B-2 模式）。
+6. 送出：主執行緒序列化；`dispatch_data_create`＋`DISPATCH_DATA_DESTRUCTOR_DEFAULT`
+   （會複製 buffer，可安全使用暫態 NSData）；`NW_CONNECTION_DEFAULT_STREAM_CONTEXT`、
+   `is_complete=false`（TCP 串流，不送 FIN）。
+7. `close`：`_tcpMode` 分支 cancel connection＋`protocolDidClose`，模式對齊 WS 分支。
+8. `parse:` 簡化為僅組 SSH 指令（Telnet 分支移除，`/usr/bin/nc` 不復存在）；
+   已確認 `parse:` 無外部呼叫者。
+9. 對齊現況（非回退）：proxy 設定本来就不作用于 telnet/nc（僅 ssh/WS 使用），
+   原生路徑同樣忽略；NAWS／終端機尺寸回報全專案本來就沒有，列為未來改進。
+
+**驗證**
+- [x] xcodebuild Debug `BUILD SUCCEEDED`（2026-12-19）。
+- [x] 首次實測失败（bbs.zixia.net／107.23.37.111／bbs.mysmth.net 皆無法連線）
+      → 根因一：未呼叫 `nw_connection_set_queue`，事件回呼完全不被派發
+      （連線即使建立也永遠不會開始讀取）。已修復：建立 serial queue
+      `_tcpQueue` 並於 `start` 前設定；`close` 時釋放。
+- [x] 第二次實測失败（mysmth 也失敗，app log：`state=2 → state=1
+      Invalid argument`）→ 根因二：`nw_parameters_create()` 為空
+      protocol stack。已修復：改用 `nw_parameters_create_secure_tcp`
+      ＋`NW_PARAMETERS_DISABLE_PROTOCOL`。
+- [x] 第三次實測：mysmth 可連線；但第一次 Cmd+R「有畫面沒反應」、
+      第二次才成功 → 根因三：重連竞態——舊連線的 `cancelled` 回呼异步送達
+      時 `_tcpConnection` 已是新連線，旧 guard 挡不住而誤殺新連線。
+      已修復：`_tcpGeneration` 世代計數過濾旧回呼。
+- [x] 使用者 GUI 實測（2026-12-19）：mysmth 畫面／輸入正常；Cmd+R 重連
+      連續 6 次全部 ready（log `gen=1→3→5→7→9→11→13`，每輪
+      `state=5 旧 cancelled → state=2 新 preparing → state=3 ready`）；
+      wss（PTT WebSocket）回歸正常。
+- [ ] `ssh://bbs@ptt.cc` 回歸（路徑未動，待補測）。
+- [ ] `ps aux | grep nc` 確認無 nc 程序（待補）。
+- [x] 废站台處置：bbs.zixia.net 已 CNAME 至 zixia.github.io（GitHub Pages，
+      無 telnet）、107.23.37.111（AWS EC2）23 端口無回應——自
+      `loadDefaultSites` 移除「未名空间」「大话西游BBS」两筆
+      （`Welly/WLSitesPanelController.m`；僅影響無已存站台時的新啟動，
+      使用者既有地址簿需手動刪除）。
+
+**風險**
+- 無後備路徑（與 B-2 相同處置）：異常時修復原生路徑或自 git 歷史
+  （`e10b24a` 時期）還原 nc 路徑。
+- IPv6 字面值（`[::1]:23`）的 colon 拆分與舊 nc 路徑同樣有缺陷，未惡化。
+
+**除錯記錄（2026-12-19 首次實測失敗）**
+1. **根因**：Network.framework C API 的事件回呼（state handler、receive/send
+   completion）派發到「client callback queue」，必須用
+   `nw_connection_set_queue()` 在 `nw_connection_start()` 前顯式設定；
+   未設定時回呼完全不會送達（實測：無任何 state 回呼）。Swift 版
+   `NWConnection` 初始化時自動建立 queue，C API 不會——與 B-2 的
+   ObjC API 命名同屬「平台 API 直覺陷阱」。
+2. **環境偽象**：agent 的 exec 環境（即使升級權限）TCP 出站受限——
+   CLI 測試連 127.0.0.1 與 www.apple.com:443 都失败
+   （state=waiting、error=Invalid argument），故 CLI 探测結果
+   不能用來判斷站台可達性或程式碼正確性；連線驗證必須在 app 內進行。
+   （注意：app 內随后也出現過真正的 `Invalid argument`，即根因二，
+   雨者需區分：環境偽象連 loopback 都失败；根因二只影响特定參數用法。）
+3. **DNS 觀察**：bbs.zixia.net 為 CNAME → zixia.github.io，記錄以 IPv6 為主；
+   與本次失敗無直接關係（根因為 1），留作後續觀察。
+4. **三個陷阱總整理**（Network.framework C API，ObjC）：
+   a. 回呼需 `nw_connection_set_queue()` 於 `start` 前顯式設定，否則
+      事件回呼完全不出現（Swift 版 `NWConnection` 會自動建 queue）。
+   b. `nw_parameters_create()` 是空 protocol stack，connection 必以
+      `Invalid argument` 失敗、停在 waiting（畫面永遠轉圈）；明文 TCP
+      標準做法：`nw_parameters_create_secure_tcp(NW_PARAMETERS_DISABLE_PROTOCOL,
+      NW_PARAMETERS_DEFAULT_CONFIGURATION)`。
+   c. 重連時舊連線的 `cancelled` 回呼為异步送達，需 generation／identity
+      檢查挡下，否則會誤殺新連線（竞態症状：重連時好時坏）。
+5. 临时狀態日誌已於驗證通過後移除（generation 檢查本身保留）。
