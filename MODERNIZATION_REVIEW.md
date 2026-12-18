@@ -7,11 +7,18 @@
 
 ## A. Deprecated API（直接可換）
 
-### A-1. 私有 API `HISearchWindowShow` — 建議移除（優先高）
+### A-1. 私有 API `HISearchWindowShow` — ✅ 已完成（2026-12-19，`cleanup-a1-spotlight` 分支）
 - 位置：`Welly/WLContextualMenuManager.m`（右鍵選單「Search in Spotlight」）。
 - 問題：私有 API——App Store 拒收風險；新系統可能已失效。
 - 參照：master `435eb87`（C-6）已移除，含三語字串清理。
 - 工作量：小。
+- **完成記錄**：移除 Carbon import、Spotlight 選單項、`+spotlight:` 方法，
+  及三語 `Localizable.strings` 的 `"Search in Spotlight"` 字串；
+  `contextualMenuItems.plist` 未動（master 該 commit 順手刪 DuckDuckGo
+  屬功能精簡、與私有 API 無關，不跟進）。A-7 的
+  `WLContextualMenuManager.m` Carbon import 一併清除（`WLTerminalView.m`
+  的未使用 import 仍留待 A-7）。xcodebuild 通過；使用者 GUI 實測通過
+  （右鍵選單無 Spotlight、其餘項目正常）。
 
 ### A-2. `SecKeychain*` 舊 Keychain API — 建議移植 SecItem（優先高）
 - 位置：`Welly/WLConnection.m`（findPassword）、`Welly/WLSitesPanelController.m`（confirmPassword:）。
