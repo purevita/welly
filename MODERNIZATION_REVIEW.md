@@ -49,7 +49,7 @@
 
 ## B. 架構層（大改，依需求評估）
 
-### B-1. 核心架構：外部程序＋pty 封装（2008 年設計）
+### B-1. 核心架構：外部程序＋pty 封装（2008 年設計）——✅ 已完成（2026-12-19，見 §E 完成記錄）
 - 現狀（`Welly/WLPTY.m`）：fork＋`execve`＋`ioctl(TIOCPKT)`＋`cfmakeraw` 直操 tty，
   以 detached NSThread readLoop 讀取：
   - Telnet → `/usr/bin/nc`
@@ -179,3 +179,35 @@ Default Client 移除、Help Book 移除、代理設定 UI 变更。
 - 實測（使用者）：`ssh://bbs@ptt.cc` 密码登入（master 曾於 2026-12-16 驗證同機制）；
   重開 app 後 second login 應免再次確認 host key（known_hosts 持久）；
   `ps aux | grep ssh` 確認命令列無密碼。
+
+### B-1 完成記錄（2026-12-19）
+
+**狀態**：✅ 完成。`modernize-ssh` 分支以 `--no-ff` 併回 `author-minimal`
+（merge commit `0bfbdc8`；分支內 commits：`71c52d9` 系統 ssh、`1b33103` 移除 plink、
+`b992888` 版本號 2026.12）。
+
+**驗證結果**（2026-12-19 使用者實測）
+- xcodebuild Debug BUILD SUCCEEDED。
+- `ssh://bbs@ptt.cc` 連線＋密碼登入成功。
+- `ps aux | grep ssh` 命令列無密碼。
+- `known_hosts` 自動建立於容器內並跨啟動持久：
+  `~/Library/Containers/com.purevita.Welly/Data/Library/Application Support/Welly/tmp/known_hosts`。
+- `accept-new` 於連線建立（key exchange）當下寫入 host key（非斷線時）；
+  後續連線靜默比對、不會再問；僅當伺服器更換 host key 時 ssh 拒絕連線並顯示
+  `REMOTE HOST IDENTIFICATION HAS CHANGED`（此即 MITM 保護生效；
+  刪除該 known_hosts 檔案即可重新接受）。
+
+**知識與陷阱**
+1. **路徑空格**：known_hosts 路徑含 `Application Support`（有空格），用 `ls` 檢查時
+   必須整段加引號，否則會誤報「檔案不存在」（2026-12-19 實際排查即卡在此）。
+2. **TCC 保護**：其他程序無法讀取沙盒容器 `~/Library/Containers/*/Data`
+   （即使提高權限亦 Operation not permitted）；驗證容器內檔案需由使用者本人的
+   Terminal 或 Finder 進行。
+3. **引號處理**：WLPTY 的 argv 走 `execve` 無 shell，`UserKnownHostsFile="路徑"`
+   的引號是字元；但 OpenSSH 的 `-o` 解析器會自行剝掉引號
+   （OpenSSH 10.5p1 以 `ssh -G` 實測：含空格＋引號路徑解析正確）。
+4. **tmpDirectory**（`WLGlobalConfig.m:582`）會於子程序 execve 前自動建立
+   `Application Support/Welly/tmp`，失敗時退回 `NSTemporaryDirectory()`
+   （可由此判斷：ps 路徑為容器路徑＝建立成功）。
+5. **README 同步**：第 7 行 "SSH (Version 1 & 2)" 改為 "SSH"
+   （ssh1:// 僅保留前綴辨識相容舊站台資料；系統 ssh 只講 SSH-2）。
