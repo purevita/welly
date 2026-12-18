@@ -20,6 +20,7 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <termios.h>
+#import <CFNetwork/CFNetwork.h>
 #import "WLGlobalConfig.h"
 #import "WLPTY.h"
 #import "WLProxy.h"
@@ -30,6 +31,12 @@
     pid_t _pid;
     int _fd;
     BOOL _connecting;
+    // 原生 WebSocket 路徑（B-2）狀態
+    BOOL _nativeMode;
+    BOOL _closedByUser;
+    NSURLSessionWebSocketTask *_wsTask;
+    NSURLSession *_wsSession;
+    NSOperationQueue *_wsQueue;
 }
 
 + (NSString *)parse:(NSString *)addr withIdentityFile:(NSString *)identityFile {
@@ -51,7 +58,7 @@
         }
     }
     // check protocol
-    enum {SC_TELNET, SC_SSH, SC_WEBSOCKET} scheme = SC_TELNET;
+    enum {SC_TELNET, SC_SSH} scheme = SC_TELNET;
     NSString *port = nil;
     if ([addr.lowercaseString hasPrefix:@"ssh://"] ||
         [addr.lowercaseString hasPrefix:@"ssh1://"] ||
@@ -61,9 +68,6 @@
         scheme = SC_SSH;
         range = [addr rangeOfString:@"://"];
         addr = [addr substringFromIndex:range.location + range.length];
-    } else if ([addr.lowercaseString hasPrefix:@"ws://"] ||
-               [addr.lowercaseString hasPrefix:@"wss://"]) {
-        scheme = SC_WEBSOCKET;
     } else {
         scheme = SC_TELNET;
         range = [addr rangeOfString:@"://"];
@@ -71,12 +75,10 @@
             addr = [addr substringFromIndex:range.location + range.length];
     }
     // check port
-    if (scheme != SC_WEBSOCKET) {
-        range = [addr rangeOfString:@":"];
-        if (range.length > 0) {
-            port = [addr substringFromIndex:range.location + range.length];
-            addr = [addr substringToIndex:range.location];
-        }
+    range = [addr rangeOfString:@":"];
+    if (range.length > 0) {
+        port = [addr substringFromIndex:range.location + range.length];
+        addr = [addr substringToIndex:range.location];
     }
     // make the command
     NSString *path;
@@ -93,10 +95,6 @@
                 path = @"/usr/bin/ssh -o StrictHostKeyChecking=accept-new";
                 fmt = @"%@%@ -p %4$@ -x %3$@";
             }
-            break;
-        case SC_WEBSOCKET:
-            path = [[NSBundle mainBundle] pathForResource:@"websocat" ofType:@""];
-            fmt = @"%@%@ -b --origin app://welly %@";
             break;
         case SC_TELNET:
         default:
@@ -128,6 +126,21 @@
 }
 
 - (void)close {
+    if (_nativeMode) {
+        _nativeMode = NO;
+        if (_closedByUser)
+            return;
+        _closedByUser = YES;
+        NSURLSessionWebSocketTask *task = _wsTask;
+        _wsTask = nil;
+        if (task)
+            [task cancelWithCloseCode:NSURLSessionWebSocketCloseCodeNormalClosure reason:nil];
+        [_wsSession finishTasksAndInvalidate];
+        _wsSession = nil;
+        _wsQueue = nil;
+        [_delegate protocolDidClose:self];
+        return;
+    }
     if (_pid > 0) {
         kill(_pid, SIGKILL);
         waitpid(_pid, NULL, WNOHANG);
@@ -149,6 +162,10 @@
 }
 
 - (BOOL)connect:(NSString *)addr withIdentityFile:(NSString *)identityFile password:(NSData *)password {
+    // WebSocket 原生路徑：不使用 forkpty
+    if ([WLPTY isWebSocketAddress:addr])
+        return [self connectNativeWebSocket:addr];
+
     char slaveName[PATH_MAX];
     struct termios term;
     struct winsize size;
@@ -196,10 +213,6 @@
                 proxyCommand = [@"ProxyCommand=" stringByAppendingString:proxyCommand];
                 a = [[a arrayByAddingObject:@"-o"] arrayByAddingObject:proxyCommand];
             }
-        } else if ([(NSString *)a[0] hasSuffix:@"websocat"] && _proxyType == WLSocksProxy) {
-            a = [[a arrayByAddingObject:@"--socks5"]
-                 arrayByAddingObject:[_proxyAddress stringByReplacingOccurrencesOfString:@"localhost"
-                                                                              withString:@"127.0.0.1"]];
         }
         NSInteger n = a.count;
         char *argv[n+1];
@@ -225,6 +238,132 @@
     return YES;
 }
 
++ (BOOL)isWebSocketAddress:(NSString *)addr {
+    NSString *trimmed = [addr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+    NSString *lower = [trimmed lowercaseString];
+    return [lower hasPrefix:@"ws://"] || [lower hasPrefix:@"wss://"];
+}
+
+- (BOOL)connectNativeWebSocket:(NSString *)addr {
+    // 位址若含空格，第一段之後是選項，原生路徑忽略
+    NSString *urlString = [addr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+    NSRange spaceRange = [urlString rangeOfString:@" "];
+    if (spaceRange.location != NSNotFound)
+        urlString = [urlString substringToIndex:spaceRange.location];
+
+    NSURLComponents *components = [NSURLComponents componentsWithString:urlString];
+    if (components.URL == nil) {
+        NSLog(@"WLPTY: invalid WebSocket address: %@", urlString);
+        [_delegate protocolDidClose:self];
+        return NO;
+    }
+    // 用户名由 WLConnection 的 login 當連線數據送出，網關不使用 userinfo
+    components.user = nil;
+    components.password = nil;
+
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:components.URL];
+    // 設定 Origin header
+    [request setValue:@"app://welly" forHTTPHeaderField:@"Origin"];
+
+    NSURLSessionConfiguration *configuration = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    // 顯式設定代理字典（空字典＝直接連線），不使用系統代理
+    NSDictionary *proxyDictionary = [self webSocketProxyDictionary];
+    if (proxyDictionary)
+        configuration.connectionProxyDictionary = proxyDictionary;
+    else
+        configuration.connectionProxyDictionary = @{};
+
+    _wsQueue = [[NSOperationQueue alloc] init];
+    _wsQueue.maxConcurrentOperationCount = 1;
+    _wsSession = [NSURLSession sessionWithConfiguration:configuration
+                                              delegate:nil
+                                         delegateQueue:_wsQueue];
+    _wsTask = [_wsSession webSocketTaskWithRequest:request];
+    if (_wsTask == nil) {
+        NSLog(@"WLPTY: failed to create WebSocket task for %@", urlString);
+        [_wsSession finishTasksAndInvalidate];
+        _wsSession = nil;
+        _wsQueue = nil;
+        [_delegate protocolDidClose:self];
+        return NO;
+    }
+    _nativeMode = YES;
+    _closedByUser = NO;
+
+    _connecting = YES;
+    [_delegate protocolWillConnect:self];
+    [_wsTask resume];
+    [self receiveNextWebSocketMessage];
+    return YES;
+}
+
+- (NSDictionary *)webSocketProxyDictionary {
+    NSString *host = nil;
+    NSInteger port = 0;
+    NSUInteger colon = [_proxyAddress rangeOfString:@":"].location;
+    if (colon == NSNotFound) {
+        host = _proxyAddress;
+    } else {
+        host = [_proxyAddress substringToIndex:colon];
+        port = [[_proxyAddress substringFromIndex:colon + 1] integerValue];
+    }
+    if (host.length == 0)
+        host = @"localhost";
+    // SOCKS5 proxy：localhost 換成 127.0.0.1
+    host = [host stringByReplacingOccurrencesOfString:@"localhost" withString:@"127.0.0.1"];
+
+    switch (_proxyType) {
+        case WLSocksProxy:
+            if (port == 0) port = 1080;
+            return @{(__bridge id)kCFProxyTypeKey : (__bridge id)kCFProxyTypeSOCKS,
+                     (__bridge id)kCFProxyHostNameKey : host,
+                     (__bridge id)kCFProxyPortNumberKey : @(port)};
+        case WLHttpProxy:
+            if (port == 0) port = 80;
+            return @{(__bridge id)kCFProxyTypeKey : (__bridge id)kCFProxyTypeHTTP,
+                     (__bridge id)kCFProxyHostNameKey : host,
+                     (__bridge id)kCFProxyPortNumberKey : @(port)};
+        case WLHttpsProxy:
+            if (port == 0) port = 443;
+            return @{(__bridge id)kCFProxyTypeKey : (__bridge id)kCFProxyTypeHTTP,
+                     (__bridge id)kCFProxyHostNameKey : host,
+                     (__bridge id)kCFProxyPortNumberKey : @(port)};
+        default:
+            return nil;
+    }
+}
+
+- (void)receiveNextWebSocketMessage {
+    NSURLSessionWebSocketTask *task = _wsTask;
+    if (task == nil)
+        return;
+    __weak WLPTY *weakSelf = self;
+    [task receiveMessageWithCompletionHandler:^(NSURLSessionWebSocketMessage *message, NSError *error) {
+        WLPTY *strongSelf = weakSelf;
+        if (strongSelf == nil || task != strongSelf->_wsTask)
+            return; // 已關閉或已重連，忽略舊回調
+        if (error != nil) {
+            NSLog(@"WLPTY: WebSocket receive error: %@", error.localizedDescription);
+            [strongSelf performSelectorOnMainThread:@selector(close) withObject:nil waitUntilDone:NO];
+            return;
+        }
+        NSData *data = nil;
+        switch (message.type) {
+            case NSURLSessionWebSocketMessageTypeData:
+                data = message.data;
+                break;
+            case NSURLSessionWebSocketMessageTypeString:
+                data = [message.string dataUsingEncoding:NSUTF8StringEncoding];
+                break;
+            default:
+                break; // ping/pong 由系統處理，無需交付
+        }
+        if (data.length > 0)
+            [strongSelf performSelectorOnMainThread:@selector(recv:) withObject:data waitUntilDone:NO];
+        [strongSelf receiveNextWebSocketMessage];
+    }];
+}
+
 - (void)recv:(NSData *)data {
     if (_connecting) {
         _connecting = NO;
@@ -234,6 +373,29 @@
 }
 
 - (void)send:(NSData *)data {
+    if (_nativeMode) {
+        if (_closedByUser || _connecting || _wsTask == nil)
+            return;
+        if (![NSThread isMainThread]) {
+            // 統一在主執行緒送出，確保訊息順序
+            [self performSelectorOnMainThread:@selector(send:) withObject:data waitUntilDone:NO];
+            return;
+        }
+        [_delegate protocolWillSend:self data:data];
+        NSURLSessionWebSocketTask *task = _wsTask;
+        __weak WLPTY *weakSelf = self;
+        NSURLSessionWebSocketMessage *message = [[NSURLSessionWebSocketMessage alloc] initWithData:data];
+        [task sendMessage:message completionHandler:^(NSError *error) {
+            WLPTY *strongSelf = weakSelf;
+            if (strongSelf == nil || task != strongSelf->_wsTask)
+                return;
+            if (error != nil && !strongSelf->_closedByUser) {
+                NSLog(@"WLPTY: WebSocket send error: %@", error.localizedDescription);
+                [strongSelf performSelectorOnMainThread:@selector(close) withObject:nil waitUntilDone:NO];
+            }
+        }];
+        return;
+    }
     fd_set writefds, errorfds;
     struct timeval timeout;
     NSInteger chunkSize;
