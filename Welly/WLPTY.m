@@ -58,7 +58,7 @@
         }
     }
     // check protocol
-    enum {SC_TELNET, SC_SSH, SC_WEBSOCKET} scheme = SC_TELNET;
+    enum {SC_TELNET, SC_SSH} scheme = SC_TELNET;
     NSString *port = nil;
     if ([addr.lowercaseString hasPrefix:@"ssh://"] ||
         [addr.lowercaseString hasPrefix:@"ssh1://"] ||
@@ -68,9 +68,6 @@
         scheme = SC_SSH;
         range = [addr rangeOfString:@"://"];
         addr = [addr substringFromIndex:range.location + range.length];
-    } else if ([addr.lowercaseString hasPrefix:@"ws://"] ||
-               [addr.lowercaseString hasPrefix:@"wss://"]) {
-        scheme = SC_WEBSOCKET;
     } else {
         scheme = SC_TELNET;
         range = [addr rangeOfString:@"://"];
@@ -78,12 +75,10 @@
             addr = [addr substringFromIndex:range.location + range.length];
     }
     // check port
-    if (scheme != SC_WEBSOCKET) {
-        range = [addr rangeOfString:@":"];
-        if (range.length > 0) {
-            port = [addr substringFromIndex:range.location + range.length];
-            addr = [addr substringToIndex:range.location];
-        }
+    range = [addr rangeOfString:@":"];
+    if (range.length > 0) {
+        port = [addr substringFromIndex:range.location + range.length];
+        addr = [addr substringToIndex:range.location];
     }
     // make the command
     NSString *path;
@@ -100,10 +95,6 @@
                 path = @"/usr/bin/ssh -o StrictHostKeyChecking=accept-new";
                 fmt = @"%@%@ -p %4$@ -x %3$@";
             }
-            break;
-        case SC_WEBSOCKET:
-            path = [[NSBundle mainBundle] pathForResource:@"websocat" ofType:@""];
-            fmt = @"%@%@ -b --origin app://welly %@";
             break;
         case SC_TELNET:
         default:
@@ -171,8 +162,8 @@
 }
 
 - (BOOL)connect:(NSString *)addr withIdentityFile:(NSString *)identityFile password:(NSData *)password {
-    // WebSocket 原生路徑：不使用 forkpty/websocat
-    if ([WLPTY isWebSocketAddress:addr] && [WLPTY nativeWebSocketEnabled])
+    // WebSocket 原生路徑：不使用 forkpty
+    if ([WLPTY isWebSocketAddress:addr])
         return [self connectNativeWebSocket:addr];
 
     char slaveName[PATH_MAX];
@@ -222,10 +213,6 @@
                 proxyCommand = [@"ProxyCommand=" stringByAppendingString:proxyCommand];
                 a = [[a arrayByAddingObject:@"-o"] arrayByAddingObject:proxyCommand];
             }
-        } else if ([(NSString *)a[0] hasSuffix:@"websocat"] && _proxyType == WLSocksProxy) {
-            a = [[a arrayByAddingObject:@"--socks5"]
-                 arrayByAddingObject:[_proxyAddress stringByReplacingOccurrencesOfString:@"localhost"
-                                                                              withString:@"127.0.0.1"]];
         }
         NSInteger n = a.count;
         char *argv[n+1];
@@ -257,15 +244,8 @@
     return [lower hasPrefix:@"ws://"] || [lower hasPrefix:@"wss://"];
 }
 
-+ (BOOL)nativeWebSocketEnabled {
-    // 預設啟用；要退回 websocat 路徑：
-    // defaults write com.purevita.Welly NativeWebSocket -bool NO
-    id value = [[NSUserDefaults standardUserDefaults] objectForKey:@"NativeWebSocket"];
-    return value == nil ? YES : [value boolValue];
-}
-
 - (BOOL)connectNativeWebSocket:(NSString *)addr {
-    // 位址若含空格，第一段之後是 websocat 專用選項，原生路徑忽略
+    // 位址若含空格，第一段之後是選項，原生路徑忽略
     NSString *urlString = [addr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
     NSRange spaceRange = [urlString rangeOfString:@" "];
     if (spaceRange.location != NSNotFound)
@@ -282,11 +262,11 @@
     components.password = nil;
 
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:components.URL];
-    // 對齊 websocat 的 --origin app://welly
+    // 設定 Origin header
     [request setValue:@"app://welly" forHTTPHeaderField:@"Origin"];
 
     NSURLSessionConfiguration *configuration = [NSURLSessionConfiguration ephemeralSessionConfiguration];
-    // 顯式設定代理字典（空字典＝直接連線），對齊 websocat 不使用系統代理的行為
+    // 顯式設定代理字典（空字典＝直接連線），不使用系統代理
     NSDictionary *proxyDictionary = [self webSocketProxyDictionary];
     if (proxyDictionary)
         configuration.connectionProxyDictionary = proxyDictionary;
@@ -329,7 +309,7 @@
     }
     if (host.length == 0)
         host = @"localhost";
-    // 對齊 websocat --socks5：localhost 換成 127.0.0.1
+    // SOCKS5 proxy：localhost 換成 127.0.0.1
     host = [host stringByReplacingOccurrencesOfString:@"localhost" withString:@"127.0.0.1"];
 
     switch (_proxyType) {
