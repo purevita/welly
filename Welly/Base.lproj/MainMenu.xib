@@ -328,17 +328,6 @@
                         </items>
                     </menu>
                 </menuItem>
-                <menuItem title="Help" id="103">
-                    <menu key="submenu" title="Help" id="106">
-                        <items>
-                            <menuItem title="Welly Help" keyEquivalent="?" id="111">
-                                <connections>
-                                    <action selector="showHelp:" target="-1" id="122"/>
-                                </connections>
-                            </menuItem>
-                        </items>
-                    </menu>
-                </menuItem>
             </items>
             <point key="canvasLocation" x="140" y="154"/>
         </menu>

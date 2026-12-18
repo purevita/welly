@@ -61,7 +61,6 @@
 		9C76A2DC1F42B8B00044F830 /* WLGlobalConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2D71F42B8B00044F830 /* WLGlobalConfig.m */; };
 		9C92088F1F42DFBF00A456D0 /* QQWry.dat in Resources */ = {isa = PBXBuildFile; fileRef = 9C92088B1F42DFBF00A456D0 /* QQWry.dat */; };
 		9C9208911F42DFBF00A456D0 /* Whit.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 9C92088D1F42DFBF00A456D0 /* Whit.aiff */; };
-		9CC8E72A1F42C02C00737A3E /* Help in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E7291F42C02C00737A3E /* Help */; };
 		9CC8E72E1F42C12D00737A3E /* contextualMenuItems.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E72C1F42C12D00737A3E /* contextualMenuItems.plist */; };
 		9CC8E73B1F42C13B00737A3E /* ComposePanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E72F1F42C13B00737A3E /* ComposePanel.xib */; };
 		9CC8E73C1F42C13B00737A3E /* EmoticonsPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9CC8E7311F42C13B00737A3E /* EmoticonsPanel.xib */; };
@@ -218,7 +217,6 @@
 		9C98711E1F43216700575006 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/MainMenu.strings"; sourceTree = "<group>"; };
 		9CB839811F4317D9001FCBB9 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/PostDownloadPanel.strings"; sourceTree = "<group>"; };
 		9CB839831F431859001FCBB9 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/PostDownloadPanel.strings"; sourceTree = "<group>"; };
-		9CC8E7291F42C02C00737A3E /* Help */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Help; sourceTree = "<group>"; };
 		9CC8E72D1F42C12D00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Base; path = Base.lproj/contextualMenuItems.plist; sourceTree = "<group>"; };
 		9CC8E7301F42C13B00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/ComposePanel.xib; sourceTree = "<group>"; };
 		9CC8E7321F42C13B00737A3E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/EmoticonsPanel.xib; sourceTree = "<group>"; };
@@ -511,7 +509,6 @@
 				9CC8E7201F42C00500737A3E /* Strings */,
 				9C92088B1F42DFBF00A456D0 /* QQWry.dat */,
 				9C92088D1F42DFBF00A456D0 /* Whit.aiff */,
-				9CC8E7291F42C02C00737A3E /* Help */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -667,7 +664,6 @@
 				9CC8E72E1F42C12D00737A3E /* contextualMenuItems.plist in Resources */,
 				9CC8E73B1F42C13B00737A3E /* ComposePanel.xib in Resources */,
 				9C5C1B241F42DD02006E170D /* InfoPlist.strings in Resources */,
-				9CC8E72A1F42C02C00737A3E /* Help in Resources */,
 				9CC8E7401F42C13B00737A3E /* SitesPanel.xib in Resources */,
 				9C9208911F42DFBF00A456D0 /* Whit.aiff in Resources */,
 				9CC8E73E1F42C13B00737A3E /* PostDownloadPanel.xib in Resources */,
