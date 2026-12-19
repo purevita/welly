@@ -98,6 +98,26 @@
 - `Welly/WLTerminalView.m`：只 import 未使用，可刪。
 - `Welly/WLContextualMenuManager.m`：為私有 API 而 import，隨 A-1 一併移除。
 
+### A-8. `NSUserNotificationCenter` → `UNUserNotificationCenter` — ⏳ 待辦（2026-12-19）
+- 現況：新消息通知鏈使用舊 API——`WLMessageDelegate.m` 送通知、
+  `WLUserNotificationCenterDelegate.h/.m` 處理點擊切分頁與顯示與否。
+- 棄用狀態：SDK 27.3 headers 對 `NSUserNotification`、`NSUserNotificationCenter`、
+  `NSUserNotificationCenterDelegate` 均標
+  `API_DEPRECATED("All NSUserNotifications API should be replaced with UserNotifications.frameworks API", macos(10.8, 11.0))`
+  ——自 macOS 11（2020）棄用，官方指定替代為 `UNUserNotificationCenter`。
+  macOS 27 仍隨系統發放，實測通知功能正常（系統設定→通知 可見 Welly）。
+- 附帶影響：deployment target 26.6，build 時會產生 deprecation warning
+  （目前被 build 指令的 grep 濾掉，未察）。
+- 遷移要點：`UNMutableNotificationContent`＋`UNNotificationRequest` 送通知；
+  delegate 改實作 `UNUserNotificationCenterDelegate`（`didReceiveNotificationResponse:`、
+  `willPresentNotification:`）；需先 `requestAuthorizationWithOptions:`
+  （可放 `WLMainFrameController` 的 `applicationDidFinishLaunching:`，xib 已指定它當
+  app delegate）；`userInfo` 塞 `_connection` 指標切分頁的技巧可經
+  `UNNotificationRequest.userInfo` 原樣沿用。
+- 風險：沙盒 app 的 `UNUserNotificationCenter` 需有效 code signature 才能向系統註冊；
+  ad-hoc／development 簽名 build 需 GUI 實測確認；首次啟動會跳出一次通知權限請求。
+- 優先：低（不緊急，API 仍存活）；工時：小（三個檔案＋實測）。
+
 ## B. 架構層（大改，依需求評估）
 
 ### B-1. 核心架構：外部程序＋pty 封装（2008 年設計）——✅ 已完成（2026-12-19，見 §E 完成記錄）
@@ -186,6 +206,7 @@
 | 7 | C-3 Dark mode | 中大 | 中 |
 | 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 |
 | 9 | B-2 websocat 原生／B-4 MMTabBarView 替換／B-3 原生 TCP | 大 | 觀察 |
+| 10 | A-8 NSUserNotificationCenter 遷移 | 小 | 低 |
 
 **不動清單**：A-5（calibrated 色路径＝目前外觀的基礎）、
 `MEMORY_COLOR_NOTES.md` 記載的渲染機制（已現代化完成）。
