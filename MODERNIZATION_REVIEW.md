@@ -168,9 +168,30 @@
   移除屬其他項目，不跟進。xcodebuild Debug BUILD SUCCEEDED；
   使用者 GUI 實測通過（2026-12-19：選單列無 Help、其餘選單正常）。
 
-### C-2. Touch Bar — 可移除（優先低）
+### C-2. Touch Bar — ✅ 已完成（2026-12-19，直接於 `author-minimal` 施工）
 - 位置：`Welly/WLTouchBarController.*`。硬體已停產（2022 後 Mac 皆無 Touch Bar）。
-- 保留不礙事（程式碼仍在），移除可减載。工作量：小。
+- **完成記錄**（949 行刪除、0 行新增、20 檔）：
+  - 刪除 `WLTouchBarController.h/.m`（singleton＋19 outlets＋resetItems＋10 IBActions）；
+    pbxproj 移除 6 處參照（build file／file reference×2／group×2／Sources phase）。
+  - 程式碼：`WLMainFrameController.m`（import＋resetItems 呼叫）；
+    `WLSitesPanelController.h/.m`（2 outlets＋table selection observer＋
+    updateSiteNameTouchBarItem）；`WLEmoticonsPanelController.h/.m`（outlet＋observer＋
+    updateEmoticonTouchBarItem）。
+  - xib（4 檔，590 行）：MainMenu（touchBar 區塊＋控制器 customObject＋13 張模板圖）、
+    SitesPanel（兩區塊：主面板＋密碼窗）、EmoticonsPanel、ComposePanel（textView 內嵌區塊）；
+    各檔「the Touch Bar」capability 宣言移除。
+  - strings（8 檔，66 行）：11 個 ObjectID 的孤兒條目（註解＋譯文＋空行）清除。
+  - 保留並驗證：`add:`/`remove:` 為 NSArrayController 原生 action（target 接線完好）；
+    confirmPassword:/cancelPassword:/closeSitesPanel:/closeEmoticonsPanel:/
+    inputSelectedEmoticon:/commitCompose:/cancelCompose: 實作與正常按鈕接線完好；
+    4 個通知常數真定義在各屬檔，不影響連結；NSAdd/NSRemove/NSRefreshTemplate
+    等一般圖片仍被使用，保留。
+- 檢閱驗證：xmllint 4 xib 通過；6 xib 懸空引用零（195 個被刪 id 逐一檢查）；
+  全專案殘留符號零；plutil lint 8 strings＋pbxproj 通過；xcodebuild Debug
+  BUILD SUCCEEDED；使用者 GUI 實測通過（2026-12-19：主窗口／站台面板／密碼窗／
+  表情面板／撰寫面板）。
+- 預期損失：僅存於 Touch Bar 的入口（URL 模式按鈕群、Firebird 模式鍵等）
+  隨硬體消失，屬計劃內。
 
 ### C-3. Dark mode／NSAppearance — 用戶有感（優先中）
 - 現狀：無暗色模式支援（xib 固定顏色＋自訂終端色盤）。
@@ -209,7 +230,7 @@
 | 5 | A-3 移除 Default Client 死功能 | 小 | 中 | ✅ 完成 |
 | 6 | A-4 NSKeyedArchiver 更換（含遷移） | 小中 | 中 | ✅ 完成（方案 B：直接換新、不遷移） |
 | 7 | C-3 Dark mode | 中大 | 中 | ⏳ 待辦 |
-| 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 | ⏳ 待辦（C-2 排下一步） |
+| 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 | C-2 ✅ 完成；C-5 ⏳ 待辦 |
 | 9 | B-2 websocat 原生／B-4 MMTabBarView 替換／B-3 原生 TCP | 大 | 觀察 | B-2 ✅、B-3 ✅；B-4 續觀察 |
 | 10 | A-8 NSUserNotificationCenter 遷移 | 小 | 往後排（連動 C-4） | ⏸ 往後排 |
 
