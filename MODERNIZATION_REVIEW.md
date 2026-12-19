@@ -57,12 +57,32 @@
   xcodebuild Debug BUILD SUCCEEDED；使用者 GUI 實測通過（2026-12-19：
   General 頁僅剩四個 checkbox、位置正常；其他分頁正常開啟）。
 
-### A-4. `NSKeyedArchiver archivedDataWithRootObject:`／`NSUnarchiver unarchiveObjectWithData:` — 建議更換（優先中）
+### A-4. `NSKeyedArchiver archivedDataWithRootObject:`／`NSUnarchiver unarchiveObjectWithData:` — ✅ 已完成（2026-12-19，直接於 `author-minimal` 施工）
 - 位置：`Welly/WLGlobalConfig.m`（myColorSupport 分類，存色）、`Welly/WLSitesPanelController.m`（站台資料存檔）。
 - 問題：10.14 起 deprecated；未来方向是 secure coding 強制化。
 - 風險：更換時須處理舊存色／舊站台資料的遷移路徑（NSColor 支援 NSSecureCoding，
   但 defaults 中既有資料為舊格式归档）。
 - 工作量：小中（含遷移測試）。
+- **完成記錄**：4 处呼叫全部換 secure coding API，**方案 B（不留遷移路徑）**：
+  `WLGlobalConfig.m` myColorSupport：寫入改
+  `archivedDataWithRootObject:requiringSecureCoding:error:`（失敗不存）、
+  讀取改 `unarchivedObjectOfClass:NSColor.class fromData:error:`；
+  `WLSitesPanelController.m` 拖放：寫入改 `requiringSecureCoding:YES`、
+  讀取改 `unarchivedObjectOfClass:NSIndexSet.class fromData:error:`＋nil 守衛。
+  **前置實測（小工具 clang 驗證，關鍵發現）**：色盤原用 `NSArchiver` 寫入——
+  其輸出為 10.2 前「streamtyped」legacy 格式（非 keyed 格式），新 API
+  `unarchivedObjectOfClass:` **讀不了**（"not in the correct format"）；
+  旧 NSKeyedArchiver 格式則可被新 API 正常讀回（等值驗證）。拖放資料
+  （NSIndexSet，keyed 格式）新舊 API 完全相容。
+  **裁示（使用者）**：選方案 B——直接換新 API、接受自訂颜色可能重置、
+  不留保底。使用者從未自訂颜色（defaults 無旧資料），實際無損失；
+  各颜色 setter 有 nil 預設值 fallback，最壞情况僅重置為預設色盤、不崩潰。
+  **更正原評估兩处敘述**：① WLSitesPanelController 的實際用途是拖放
+  pasteboard 資料、非「站台資料存檔」（站台持久化走其他機制）；
+  ② WLGlobalConfig 實際用 NSArchiver／NSUnarchiver、非 NSKeyedArchiver。
+  xcodebuild Debug BUILD SUCCEEDED（A-4 相關兩条警告消除；剩餘警告為
+  範圍外既存項：`colorUsingColorSpaceName:`（A-5 不動清單）、10.10 sheet API）；
+  使用者 GUI 實測通過（2026-12-19：改色→重開→保存成功，一切正常）。
 
 ### A-5. `NSCalibratedRGBColorSpace` — ⚠️ 切勿動
 - 位置：`Welly/WLGlobalConfig.m`、`Welly/WLAnsiColorOperationManager.m`。
