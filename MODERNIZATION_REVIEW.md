@@ -36,11 +36,26 @@
   >60 bytes 私鑰 heuristic 不受影響。全專案已無 `SecKeychain` 引用。
   xcodebuild Debug BUILD SUCCEEDED；使用者 GUI 實測通過（2026-12-19）。
 
-### A-3. LaunchServices 舊 API — 建議移除死功能（優先中）
+### A-3. LaunchServices 舊 API — ✅ 已完成（2026-12-19，直接於 `author-minimal` 施工）
 - 位置：`Welly/DBPrefsWindowController.m`（`LSSetDefaultHandlerForURLScheme` 等）。
 - 問題：「Default Telnet/SSH Client」為死功能（新系統早已無效）。
 - 參照：master `44694f4`（B-1）已整段移除。
 - 工作量：小。
+- **完成記錄**：移植 master `44694f4` 之 A-3 部分（同 commit 的 Auto Reply
+  移除不跟進——fork 保留該功能）。
+  `DBPrefsWindowController.h`：移除 `_telnetPopUpButton`／`_sshPopUpButton`
+  IBOutlet 與 `setDefaultTelnetClient:`／`setDefaultSSHClient:` IBAction。
+  `DBPrefsWindowController.m`：移除 `ApplicationServices` import、Private
+  interface、`applicationIdentifierArrayForURLScheme:`、
+  `setupMenuOfURLScheme:forPopUpButton:`、`awakeFromNib`（僅做此二選單設置）、
+  兩個 setDefault IBAction；`LS*` 呼叫全在这些方法内、無其他引用。
+  `Preferences.xib`：General 頁兩個 popUpButton 與兩個標籤及 outlet 連接移除；
+  General 視圖高度 220→150（剩餘最高控件「Restore connections on startup」
+  顶缘 138，不裁切）。zh-Hant／zh-Hans `Preferences.strings` 各移除
+  0F3-V6-Ysd／2Qo-1J-2zV／A9A-D1-QO5／NDI-uz-aTV／QQN-zZ-D2q／yTK-Wu-UOS
+  六筆孤兒條目。總計 +1/-181 行。
+  xcodebuild Debug BUILD SUCCEEDED；使用者 GUI 實測通過（2026-12-19：
+  General 頁僅剩四個 checkbox、位置正常；其他分頁正常開啟）。
 
 ### A-4. `NSKeyedArchiver archivedDataWithRootObject:`／`NSUnarchiver unarchiveObjectWithData:` — 建議更換（優先中）
 - 位置：`Welly/WLGlobalConfig.m`（myColorSupport 分類，存色）、`Welly/WLSitesPanelController.m`（站台資料存檔）。
