@@ -45,15 +45,16 @@ NSString *const WLEnglishFontSizeKeyName = @"EnglishFontSize";
 @implementation NSUserDefaults(myColorSupport)
 - (void)setMyColor:(NSColor *)aColor 
             forKey:(NSString *)aKey {
-    NSData *theData=[NSArchiver archivedDataWithRootObject:aColor];
-    [self setObject:theData forKey:aKey];
+    NSData *theData=[NSKeyedArchiver archivedDataWithRootObject:aColor requiringSecureCoding:YES error:NULL];
+    if (theData != nil)
+        [self setObject:theData forKey:aKey];
 }
 
 - (NSColor *)myColorForKey:(NSString *)aKey {
     NSColor *theColor=nil;
     NSData *theData=[self dataForKey:aKey];
     if (theData != nil)
-        theColor=(NSColor *)[NSUnarchiver unarchiveObjectWithData:theData];
+        theColor=[NSKeyedUnarchiver unarchivedObjectOfClass:NSColor.class fromData:theData error:NULL];
     return theColor;
 }
 @end
