@@ -25,7 +25,6 @@
 
 #import "WLNotifications.h"
 
-#import <Carbon/Carbon.h>
 #include <math.h>
 
 const NSNotificationName WLTerminalViewURLModeDidChangeNotification = @"WLTerminalViewURLModeDidChangeNotification";
