@@ -7,6 +7,28 @@
 
 static DBPrefsWindowController *_sharedPrefsWindowController = nil;
 
+// Template "A" glyph for the Fonts tab. The SF Symbols "textformat" symbol is
+// text-based and the toolbar renders its sample text localized (shows "格式"
+// in Chinese locales), so we draw a language-independent stroked "A" instead.
+static NSImage *WellyFontsSymbolImage(void)
+{
+    NSImage *image = [NSImage imageWithSize: NSMakeSize(16, 16) flipped: NO drawingHandler: ^BOOL(NSRect rect) {
+        NSBezierPath *path = [NSBezierPath bezierPath];
+        path.lineWidth = 1.5;
+        path.lineCapStyle = NSRoundLineCapStyle;
+        path.lineJoinStyle = NSRoundLineJoinStyle;
+        [path moveToPoint: NSMakePoint(4.6, 3.6)];
+        [path lineToPoint: NSMakePoint(8, 12.4)];
+        [path lineToPoint: NSMakePoint(11.4, 3.6)];
+        [path moveToPoint: NSMakePoint(5.9, 6.6)];
+        [path lineToPoint: NSMakePoint(10.1, 6.6)];
+        [path stroke];
+        return YES;
+    }];
+    image.template = YES;
+    return image;
+}
+
 @implementation DBPrefsWindowController
 
 #pragma mark -
@@ -129,10 +151,10 @@ static DBPrefsWindowController *_sharedPrefsWindowController = nil;
 
 - (void)setupToolbar
 {
-    [self addView: _generalPrefView label: NSLocalizedString(@"General", @"Preferences") image: [NSImage imageNamed: @"NSPreferencesGeneral"]];
-    [self addView: _connectionPrefView label: NSLocalizedString(@"Connection", @"Preferences") image: [NSImage imageNamed: @"NSApplicationIcon"]];
-    [self addView: _fontsPrefView label: NSLocalizedString(@"Fonts", @"Preferences") image: [NSImage imageNamed: @"NSFontPanel"]];
-    [self addView: _colorsPrefView label: NSLocalizedString(@"Colors", @"Preferences") image: [NSImage imageNamed: @"NSColorPanel"]];
+    [self addView: _generalPrefView label: NSLocalizedString(@"General", @"Preferences") image: [NSImage imageWithSystemSymbolName: @"gearshape" accessibilityDescription: @"General"]];
+    [self addView: _connectionPrefView label: NSLocalizedString(@"Connection", @"Preferences") image: [NSImage imageWithSystemSymbolName: @"terminal" accessibilityDescription: @"Connection"]];
+    [self addView: _fontsPrefView label: NSLocalizedString(@"Fonts", @"Preferences") image: WellyFontsSymbolImage()];
+    [self addView: _colorsPrefView label: NSLocalizedString(@"Colors", @"Preferences") image: [NSImage imageWithSystemSymbolName: @"paintpalette" accessibilityDescription: @"Colors"]];
 }
 
 
