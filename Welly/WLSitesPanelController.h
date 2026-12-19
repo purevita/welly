@@ -28,10 +28,6 @@
     /* Password Window Outlets */
     IBOutlet NSPanel *_passwordPanel;
     IBOutlet NSSecureTextField *_passwordField;
-    
-    /* Touch Bar Outlets */
-    IBOutlet NSTextField *_siteNameTouchBarField;
-    IBOutlet NSTextField *_siteNamePasswordTouchBarField;
 }
 @property (readonly) NSArray *sites;
 

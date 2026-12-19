@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		109AEA3324C3E2E100228B3B /* WLTouchBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 109AEA3224C3E2E100228B3B /* WLTouchBarController.m */; };
 		10FB94A424DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 10FB94A324DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.m */; };
 		9C034A221F43077500C55BA2 /* Preferences.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9C034A241F43077500C55BA2 /* Preferences.xib */; };
 		9C0DFE611F480195008D5F3D /* MMTabBarView.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9C0DFE601F480195008D5F3D /* MMTabBarView.framework */; };
@@ -95,8 +94,6 @@
 
 /* Begin PBXFileReference section */
 		1056986224A86EA900E22B4B /* Welly.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Welly.entitlements; sourceTree = "<group>"; };
-		109AEA3124C3E2E100228B3B /* WLTouchBarController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WLTouchBarController.h; sourceTree = "<group>"; };
-		109AEA3224C3E2E100228B3B /* WLTouchBarController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WLTouchBarController.m; sourceTree = "<group>"; };
 		10FB94A224DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WLUserNotificationCenterDelegate.h; sourceTree = "<group>"; };
 		10FB94A324DFBC1E00D0D65B /* WLUserNotificationCenterDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WLUserNotificationCenterDelegate.m; sourceTree = "<group>"; };
 		9C034A231F43077500C55BA2 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/Preferences.xib; sourceTree = "<group>"; };
@@ -377,8 +374,6 @@
 				9C76A2771F42B6CC0044F830 /* DBPrefsWindowController.m */,
 				9C76A2781F42B6CC0044F830 /* WLContextualMenuManager.h */,
 				9C76A2791F42B6CC0044F830 /* WLContextualMenuManager.m */,
-				109AEA3124C3E2E100228B3B /* WLTouchBarController.h */,
-				109AEA3224C3E2E100228B3B /* WLTouchBarController.m */,
 			);
 			name = Controllers;
 			sourceTree = "<group>";
@@ -683,7 +678,6 @@
 				9C76A2DA1F42B8B00044F830 /* CommonType.m in Sources */,
 				9C76A29F1F42B7B10044F830 /* WLAuthorAreaHotspotHandler.m in Sources */,
 				9C76A27A1F42B6CC0044F830 /* DBPrefsWindowController.m in Sources */,
-				109AEA3324C3E2E100228B3B /* WLTouchBarController.m in Sources */,
 				9C76A2691F42B69D0044F830 /* WLMainFrameController+FullScreen.m in Sources */,
 				9C769D7C1F42B55A0044F830 /* WLConnection.m in Sources */,
 				9C769D7E1F42B55A0044F830 /* WLTerminal.m in Sources */,

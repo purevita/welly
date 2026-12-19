@@ -5,7 +5,6 @@
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaDFRPlugin" version="17008"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="17506"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
-        <capability name="the Touch Bar" minToolsVersion="8.1" minSystemVersion="10.12.2" requiredIntegratedClassName="NSTouchBar"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="WLSitesPanelController">
@@ -16,8 +15,6 @@
                 <outlet property="_proxyTypeButton" destination="28" id="119"/>
                 <outlet property="_siteAddressField" destination="36" id="120"/>
                 <outlet property="_siteNameField" destination="34" id="121"/>
-                <outlet property="_siteNamePasswordTouchBarField" destination="cSr-HL-int" id="TXo-Mv-Itl"/>
-                <outlet property="_siteNameTouchBarField" destination="ISR-pa-irJ" id="u4i-r1-Fuh"/>
                 <outlet property="_sitesController" destination="1" id="108"/>
                 <outlet property="_sitesPanel" destination="2" id="124"/>
                 <outlet property="_tableView" destination="70" id="122"/>
@@ -427,96 +424,6 @@ Gw
                         </connections>
                     </button>
                 </subviews>
-                <touchBar key="touchBar" principalItem="7Ky-3w-mmM" id="l66-DZ-Bxw">
-                    <touchBarItems>
-                        <touchBarItemOtherItemsProxy identifier="NSTouchBarItemIdentifierOtherItemsProxy" id="5KN-Ns-2wN"/>
-                        <touchBarItem id="PpI-n9-hwA">
-                            <viewController key="viewController" id="mcx-9z-6Io">
-                                <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="n52-Ik-URs">
-                                    <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="push" bezelStyle="rounded" image="NSTouchBarAddTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="OP4-7U-czf">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="add:" target="1" id="YBM-Oa-ro9"/>
-                                    </connections>
-                                </button>
-                            </viewController>
-                        </touchBarItem>
-                        <touchBarItem id="Hp7-V9-CJa">
-                            <viewController key="viewController" id="jyY-c5-pcD">
-                                <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="WC1-34-wX3">
-                                    <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="push" bezelStyle="rounded" image="NSTouchBarRemoveTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Jav-cQ-bVb">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="remove:" target="1" id="B8Y-NM-m7A"/>
-                                    </connections>
-                                </button>
-                            </viewController>
-                        </touchBarItem>
-                        <touchBarItem visibilityPriority="-1000" id="V9w-vd-ybF">
-                            <viewController key="viewController" id="2wv-Zb-Lm9">
-                                <textField key="view" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="ISR-pa-irJ">
-                                    <rect key="frame" x="0.0" y="0.0" width="32" height="18"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <textFieldCell key="cell" lineBreakMode="clipping" title="Site" id="x98-Rb-VAJ">
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                </textField>
-                            </viewController>
-                        </touchBarItem>
-                        <touchBarGroupItem id="7Ky-3w-mmM">
-                            <touchBar key="groupTouchBar" id="4PX-gI-evt">
-                                <touchBarItems>
-                                    <touchBarItem id="f9e-js-0bd">
-                                        <viewController key="viewController" id="eRN-Ve-u7X">
-                                            <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="ykk-CJ-xcB">
-                                                <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                <buttonCell key="cell" type="push" title="Close" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Z1o-K4-TWm">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" usesAppearanceFont="YES"/>
-                                                    <string key="keyEquivalent" base64-UTF8="YES">
-Gw
-</string>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="closeSitesPanel:" target="-2" id="VcW-XZ-Isx"/>
-                                                </connections>
-                                            </button>
-                                        </viewController>
-                                    </touchBarItem>
-                                    <touchBarItem id="tt0-tb-jCx">
-                                        <viewController key="viewController" id="5QO-yc-Qwr">
-                                            <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="dgA-5a-MlF">
-                                                <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                <buttonCell key="cell" type="push" title="Connect" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="idy-23-9zh">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" usesAppearanceFont="YES"/>
-                                                    <string key="keyEquivalent" base64-UTF8="YES">
-DQ
-</string>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="connectSelectedSite:" target="-2" id="FJR-mr-RWQ"/>
-                                                </connections>
-                                            </button>
-                                        </viewController>
-                                    </touchBarItem>
-                                </touchBarItems>
-                            </touchBar>
-                        </touchBarGroupItem>
-                    </touchBarItems>
-                </touchBar>
             </view>
             <connections>
                 <outlet property="initialFirstResponder" destination="70" id="100"/>
@@ -583,65 +490,6 @@ Gw
                         </textFieldCell>
                     </textField>
                 </subviews>
-                <touchBar key="touchBar" principalItem="pMH-Nb-BVh" id="kwN-lB-ahH">
-                    <touchBarItems>
-                        <touchBarItem visibilityPriority="-1000" id="0RK-Sb-QVL">
-                            <viewController key="viewController" id="n7t-Mk-uTM">
-                                <textField key="view" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cSr-HL-int">
-                                    <rect key="frame" x="0.0" y="0.0" width="32" height="18"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <textFieldCell key="cell" lineBreakMode="clipping" title="Site" id="tTw-zH-eZn">
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                </textField>
-                            </viewController>
-                        </touchBarItem>
-                        <touchBarGroupItem id="pMH-Nb-BVh">
-                            <touchBar key="groupTouchBar" id="NSY-lg-Sf8">
-                                <touchBarItems>
-                                    <touchBarItem id="6dX-AJ-bXP">
-                                        <viewController key="viewController" id="Uo4-o8-x3M">
-                                            <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="H5y-M6-eC7">
-                                                <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                <buttonCell key="cell" type="push" title="Cancel" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="aKm-II-O5V">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" usesAppearanceFont="YES"/>
-                                                    <string key="keyEquivalent" base64-UTF8="YES">
-Gw
-</string>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="cancelPassword:" target="-2" id="Bz1-kv-0ec"/>
-                                                </connections>
-                                            </button>
-                                        </viewController>
-                                    </touchBarItem>
-                                    <touchBarItem id="ebN-Ir-cPK">
-                                        <viewController key="viewController" id="IGS-dy-JV3">
-                                            <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="NDm-Sf-gc7">
-                                                <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                <buttonCell key="cell" type="push" title="OK" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cka-Ln-bCN">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" usesAppearanceFont="YES"/>
-                                                    <string key="keyEquivalent" base64-UTF8="YES">
-DQ
-</string>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="confirmPassword:" target="-2" id="JU7-lV-VvG"/>
-                                                </connections>
-                                            </button>
-                                        </viewController>
-                                    </touchBarItem>
-                                </touchBarItems>
-                            </touchBar>
-                        </touchBarGroupItem>
-                    </touchBarItems>
-                </touchBar>
             </view>
             <point key="canvasLocation" x="139" y="164.5"/>
         </window>
@@ -649,8 +497,6 @@ DQ
     <resources>
         <image name="NSAddTemplate" width="15" height="13"/>
         <image name="NSRemoveTemplate" width="15" height="4"/>
-        <image name="NSTouchBarAddTemplate" width="15" height="13"/>
-        <image name="NSTouchBarRemoveTemplate" width="15" height="4"/>
         <image name="password" width="16" height="16"/>
     </resources>
 </document>

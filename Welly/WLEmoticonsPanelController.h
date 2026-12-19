@@ -14,9 +14,6 @@
     IBOutlet NSArrayController *_emoticonsController;
     
     NSMutableArray *_emoticons;
-    
-    /* Touch Bar Outlets */
-    IBOutlet NSTextField *_emoticonTouchBarField;
 }
 @property (readonly) NSArray *emoticons;
 + (WLEmoticonsPanelController *)sharedInstance;

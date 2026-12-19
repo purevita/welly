@@ -275,11 +275,5 @@
 /* Class = "NSMenuItem"; title = "Enter Full Screen"; ObjectID = "1665"; */
 "1665.title" = "进入全屏幕";
 
-/* Class = "NSTextFieldCell"; title = "URL Mode"; ObjectID = "Al6-sd-VGW"; */
-"Al6-sd-VGW.title" = "URL模式";
-
 /* Class = "NSMenuItem"; title = "Mouse Browsing"; ObjectID = "NP6-Kb-gZr"; */
 "NP6-Kb-gZr.title" = "鼠标浏览";
-
-/* Class = "NSButtonCell"; title = "URL Mode"; ObjectID = "aQx-wy-X4T"; */
-"aQx-wy-X4T.title" = "URL模式";

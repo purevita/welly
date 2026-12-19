@@ -4,12 +4,10 @@
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaDFRPlugin" version="17008"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="17701"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
-        <capability name="the Touch Bar" minToolsVersion="8.1" minSystemVersion="10.12.2" requiredIntegratedClassName="NSTouchBar"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="WLEmoticonsPanelController">
             <connections>
-                <outlet property="_emoticonTouchBarField" destination="0yb-ID-Vi6" id="Mj5-7u-8Db"/>
                 <outlet property="_emoticonsController" destination="3" id="42"/>
                 <outlet property="_emoticonsPanel" destination="2" id="49"/>
                 <outlet property="_tableView" destination="12" id="KmI-xG-LLB"/>
@@ -194,96 +192,6 @@ Gw
                         </connections>
                     </button>
                 </subviews>
-                <touchBar key="touchBar" principalItem="Hih-zZ-OOK" id="9gS-v6-kKP">
-                    <touchBarItems>
-                        <touchBarItemOtherItemsProxy identifier="NSTouchBarItemIdentifierOtherItemsProxy" id="SA0-id-1sI"/>
-                        <touchBarItem id="0ga-ja-Vd0">
-                            <viewController key="viewController" id="XZm-SI-bze">
-                                <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Y83-sP-c4u">
-                                    <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="push" bezelStyle="rounded" image="NSTouchBarAddTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="KuQ-GM-gYo">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="add:" target="3" id="OU8-as-IfY"/>
-                                    </connections>
-                                </button>
-                            </viewController>
-                        </touchBarItem>
-                        <touchBarItem id="6SN-aD-4Jp">
-                            <viewController key="viewController" id="gbW-rq-8Ry">
-                                <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="VTJ-wm-7YN">
-                                    <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="push" bezelStyle="rounded" image="NSTouchBarRemoveTemplate" imagePosition="only" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="JzX-yn-OYH">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="remove:" target="3" id="VEN-y6-Tuu"/>
-                                    </connections>
-                                </button>
-                            </viewController>
-                        </touchBarItem>
-                        <touchBarItem visibilityPriority="-1000" id="PFh-ky-PZb">
-                            <viewController key="viewController" id="uWW-cT-XrD">
-                                <textField key="view" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="0yb-ID-Vi6">
-                                    <rect key="frame" x="0.0" y="0.0" width="70" height="18"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <textFieldCell key="cell" lineBreakMode="clipping" title="Emoticon" id="CO4-9i-vPR">
-                                        <font key="font" usesAppearanceFont="YES"/>
-                                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                </textField>
-                            </viewController>
-                        </touchBarItem>
-                        <touchBarGroupItem id="Hih-zZ-OOK">
-                            <touchBar key="groupTouchBar" id="u5p-C9-JD7">
-                                <touchBarItems>
-                                    <touchBarItem id="T8c-lt-zGU">
-                                        <viewController key="viewController" id="ywK-Vd-rG3">
-                                            <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="TtD-2J-6Kf">
-                                                <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                <buttonCell key="cell" type="push" title="Cancel" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="NVe-xl-DkI">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" usesAppearanceFont="YES"/>
-                                                    <string key="keyEquivalent" base64-UTF8="YES">
-Gw
-</string>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="closeEmoticonsPanel:" target="-2" id="U59-cH-OUF"/>
-                                                </connections>
-                                            </button>
-                                        </viewController>
-                                    </touchBarItem>
-                                    <touchBarItem id="xsR-ee-oba">
-                                        <viewController key="viewController" id="qda-Cd-Z5F">
-                                            <button key="view" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="P8d-fF-pRH">
-                                                <rect key="frame" x="0.0" y="0.0" width="72" height="30"/>
-                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                <buttonCell key="cell" type="push" title="Insert" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="3rx-L8-ygM">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" usesAppearanceFont="YES"/>
-                                                    <string key="keyEquivalent" base64-UTF8="YES">
-DQ
-</string>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="inputSelectedEmoticon:" target="-2" id="zN7-26-iBn"/>
-                                                </connections>
-                                            </button>
-                                        </viewController>
-                                    </touchBarItem>
-                                </touchBarItems>
-                            </touchBar>
-                        </touchBarGroupItem>
-                    </touchBarItems>
-                </touchBar>
             </view>
             <point key="canvasLocation" x="142" y="150"/>
         </window>
@@ -291,7 +199,5 @@ DQ
     <resources>
         <image name="NSAddTemplate" width="15" height="13"/>
         <image name="NSRemoveTemplate" width="15" height="4"/>
-        <image name="NSTouchBarAddTemplate" width="15" height="13"/>
-        <image name="NSTouchBarRemoveTemplate" width="15" height="4"/>
     </resources>
 </document>
