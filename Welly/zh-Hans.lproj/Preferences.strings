@@ -1,7 +1,4 @@
 
-/* Class = "NSTextFieldCell"; title = "Default Telnet Client:"; ObjectID = "0F3-V6-Ysd"; */
-"0F3-V6-Ysd.title" = "默认 Telnet 程序：";
-
 /* Class = "NSButtonCell"; title = "Confirm on dangerous posting"; ObjectID = "0Im-5M-3k6"; */
 "0Im-5M-3k6.title" = "非编辑文章状态下粘贴时警告我";
 
@@ -10,9 +7,6 @@
 
 /* Class = "NSTextFieldCell"; title = "Default Encoding:"; ObjectID = "1ls-A5-ttR"; */
 "1ls-A5-ttR.title" = "默认编码：";
-
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "2Qo-1J-2zV"; */
-"2Qo-1J-2zV.title" = "OtherViews";
 
 /* Class = "NSBox"; title = "Hanzi Font"; ObjectID = "3Ke-ak-ghT"; */
 "3Ke-ak-ghT.title" = "中文字体";
@@ -35,9 +29,6 @@
 /* Class = "CocoaBindingsConnection"; ibShadowedDisplayPattern = "%{value1}@ - %{value2}@"; ObjectID = "A3K-Rt-h4h"; */
 "A3K-Rt-h4h.ibShadowedDisplayPattern" = "%{value1}@ - %{value2}@";
 
-/* Class = "NSMenuItem"; title = "Select..."; ObjectID = "A9A-D1-QO5"; */
-"A9A-D1-QO5.title" = "选择...";
-
 /* Class = "NSTextFieldCell"; title = "Default ANSI Color Key:"; ObjectID = "ANZ-2p-Fh9"; */
 "ANZ-2p-Fh9.title" = "默认 ANSI 色彩控制码：";
 
@@ -59,14 +50,8 @@
 /* Class = "NSTextFieldCell"; title = "White"; ObjectID = "LdL-Uy-Rut"; */
 "LdL-Uy-Rut.title" = "白色";
 
-/* Class = "NSMenuItem"; title = "Select..."; ObjectID = "NDI-uz-aTV"; */
-"NDI-uz-aTV.title" = "选择...";
-
 /* Class = "NSButtonCell"; title = "Choose..."; ObjectID = "PRy-Y5-QId"; */
 "PRy-Y5-QId.title" = "选择...";
-
-/* Class = "NSTextFieldCell"; title = "Default SSH Client:"; ObjectID = "QQN-zZ-D2q"; */
-"QQN-zZ-D2q.title" = "默认 SSH 程序：";
 
 /* Class = "NSMenuItem"; title = "GBK"; ObjectID = "Tg5-Pv-aFX"; */
 "Tg5-Pv-aFX.title" = "简体中文（GBK）";
@@ -151,6 +136,3 @@
 
 /* Class = "NSTextFieldCell"; title = "Connections which are not configured in Sites Panel will use these default settings."; ObjectID = "xAe-Lm-abT"; */
 "xAe-Lm-abT.title" = "没有登录在地址簿里的连接都会使用这里的设置。";
-
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "yTK-Wu-UOS"; */
-"yTK-Wu-UOS.title" = "OtherViews";
