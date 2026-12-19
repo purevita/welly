@@ -29,10 +29,48 @@
 
 // End
 #import "SynthesizeSingleton.h"
+#import "Welly-Swift.h"
 
-@interface WLMainFrameController ()
+@interface WLMainFrameController () {
+    NSView *_addressFieldContentView;
+}
+
 - (void)loadLastConnections;
 - (void)updateSitesMenuWithSites:(NSArray *)sites;
+- (void)setupUnifiedToolbar;
+- (void)setupAddressBarField;
+- (void)setAddressFieldFocusVisible:(BOOL)visible;
+- (void)addressCapsuleClicked:(NSClickGestureRecognizer *)gesture;
+@end
+
+// NSTextField subclass used for the address field so the capsule ring can
+// follow the field's real focus state. The controlTextDidBeginEditing:
+// delegate callback proved unreliable for signaling focus; becomeFirstResponder
+// and resignFirstResponder cover clicks, Tab-key navigation and programmatic
+// makeFirstResponder: alike.
+@interface WLAddressTextField : NSTextField
+@end
+
+@implementation WLAddressTextField
+
+- (BOOL)becomeFirstResponder
+{
+    BOOL ok = [super becomeFirstResponder];
+    if (ok) {
+        [[WLMainFrameController sharedInstance] setAddressFieldFocusVisible:YES];
+    }
+    return ok;
+}
+
+- (BOOL)resignFirstResponder
+{
+    BOOL ok = [super resignFirstResponder];
+    if (ok) {
+        [[WLMainFrameController sharedInstance] setAddressFieldFocusVisible:NO];
+    }
+    return ok;
+}
+
 @end
 
 @implementation WLMainFrameController
@@ -67,6 +105,9 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
     
     [_mainWindow setFrameAutosaveName:@"wellyMainWindowFrame"];
     
+    // Safari-like unified toolbar: restyle the MainMenu.xib toolbar at runtime.
+    [self setupUnifiedToolbar];
+
     [NSTimer scheduledTimerWithTimeInterval:30 target:self selector:@selector(antiIdle:) userInfo:nil repeats:YES];
     
     // Set up color panel
@@ -170,6 +211,9 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
         WLConnection *connection = [[WLConnection alloc] initWithSite:site];
         
         [_tabView newTabWithConnection:connection label:site.name];
+        // didSelectTabViewItem: does not fire when a tab is inserted, so the
+        // address field used to stay empty after restoring or opening a site.
+        [_addressBar setStringValue:(site.address ?: @"")];
         // Set the view to be focused.
         [_mainWindow makeFirstResponder:_tabView.frontMostView];
         
@@ -492,6 +536,223 @@ SYNTHESIZE_SINGLETON_FOR_CLASS(WLMainFrameController)
     }
     
     return YES;
+}
+
+#pragma mark - Toolbar
+
+// Toolbar item identifiers from MainMenu.xib (implicitItemIdentifier). Item
+// labels are localized at runtime via MainMenu.strings, so these stable,
+// locale-independent identifiers are used as lookup keys below.
+static NSString *const kWellyToolbarSitesItem       = @"7953CAC6-DC4D-41BB-83E0-CE03467AB4CC";
+static NSString *const kWellyToolbarAddressItem     = @"05966687-5F23-47E3-B508-E2541AC0DE11";
+static NSString *const kWellyToolbarAddItem         = @"555803AF-8D9A-43AB-8B7B-B6D57B41522F";
+static NSString *const kWellyToolbarConnectItem     = @"67DD75FD-4809-4D58-9BE7-61AE89E4E6FC";
+static NSString *const kWellyToolbarEmoticonsItem   = @"DC4B72A9-7BA2-406A-8B68-E8EBF9D918AE";
+static NSString *const kWellyToolbarFullTextItem    = @"7BB02DC8-443E-4253-A65F-3ADDC3C94613";
+static NSString *const kWellyToolbarWriterItem      = @"821F261F-3C77-4669-8A1A-950DB20CED3C";
+static NSString *const kWellyToolbarAntiIdleItem    = @"7B9B3D76-7332-4EB9-A104-D37311A16A5C";
+static NSString *const kWellyToolbarShowHiddenItem  = @"665E2CFD-FAF4-4EDC-A867-5CBD55F9E2F4";
+static NSString *const kWellyToolbarMouseItem       = @"132C5B0F-8509-4119-AE57-09A6F0DB55F0";
+static NSString *const kWellyToolbarDoubleBytesItem = @"D98269FF-0B86-4E2E-BB9D-A2F53CD45289";
+static NSString *const kWellyToolbarAutoReplyItem   = @"23A0A597-93F4-41FE-946C-E22EFACE5154";
+
+// Restyle the MainMenu.xib toolbar at runtime into a Safari-like unified
+// toolbar: items share the title bar row with the window controls, the window
+// title is hidden, and every item is icon-only with uniform sizing. Legacy NS
+// template images and mismatched symbols are replaced with SF Symbols rendered
+// at a common size; item labels (already localized via MainMenu.strings) are
+// reused as tooltips now that the icons stand alone.
+- (void)setupUnifiedToolbar
+{
+    NSWindow *window = _mainWindow;
+    NSToolbar *toolbar = window.toolbar;
+    if (toolbar == nil)
+        return;
+
+    window.toolbarStyle = NSWindowToolbarStyleUnified;
+    window.titleVisibility = NSWindowTitleHidden;
+    toolbar.displayMode = NSToolbarDisplayModeIconOnly;
+
+    NSDictionary<NSString *, NSString *> *symbolNames = @{
+        kWellyToolbarSitesItem:       @"globe",
+        kWellyToolbarAddItem:         @"plus",
+        kWellyToolbarConnectItem:     @"arrow.clockwise",
+        kWellyToolbarEmoticonsItem:   @"face.smiling",
+        kWellyToolbarFullTextItem:    @"square.and.arrow.down",
+        kWellyToolbarWriterItem:      @"square.and.pencil",
+        kWellyToolbarAntiIdleItem:    @"moon.zzz",
+        kWellyToolbarShowHiddenItem:  @"eye",
+        kWellyToolbarMouseItem:       @"hand.point.up.left",
+        kWellyToolbarDoubleBytesItem: @"01.square",
+        kWellyToolbarAutoReplyItem:   @"arrowshape.turn.up.left",
+    };
+    // One-shot buttons that must not keep the stale "on" state baked into the xib.
+    NSSet<NSString *> *oneShotItemIdentifiers = [NSSet setWithObjects:
+        kWellyToolbarSitesItem,
+        kWellyToolbarEmoticonsItem,
+        kWellyToolbarFullTextItem,
+        kWellyToolbarWriterItem, nil];
+
+    NSImageSymbolConfiguration *symbolConfiguration =
+        [NSImageSymbolConfiguration configurationWithPointSize:15 weight:NSFontWeightRegular];
+    const NSSize itemSize = NSMakeSize(30, 28);
+
+    for (NSToolbarItem *item in toolbar.items) {
+        if (item.label.length > 0)
+            item.toolTip = item.label;
+
+        if (![item.view isKindOfClass:[NSButton class]])
+            continue;
+
+        NSButton *button = (NSButton *)item.view;
+        button.bezelStyle = NSBezelStyleToolbar;
+        button.imagePosition = NSImageOnly;
+
+        NSString *symbolName = symbolNames[item.itemIdentifier];
+        if (symbolName != nil) {
+            NSImage *symbol = [NSImage imageWithSystemSymbolName:symbolName
+                                          accessibilityDescription:item.label];
+            button.image = [symbol imageWithSymbolConfiguration:symbolConfiguration];
+            item.image = button.image;
+        }
+
+        if ([oneShotItemIdentifiers containsObject:item.itemIdentifier])
+            button.state = NSOffState;
+
+        // Uniform item sizing via constraints (minSize/maxSize are deprecated).
+        button.translatesAutoresizingMaskIntoConstraints = NO;
+        button.frame = NSMakeRect(0, 0, itemSize.width, itemSize.height);
+        [NSLayoutConstraint activateConstraints:@[
+            [button.widthAnchor constraintEqualToConstant:itemSize.width],
+            [button.heightAnchor constraintEqualToConstant:itemSize.height],
+        ]];
+    }
+
+    [self setupAddressBarField];
+}
+
+// Places the address field on a Liquid Glass capsule background (SwiftUI
+// glassEffect via WLLAddressGlassView, macOS 26+) so it matches the glass
+// toolbar buttons around it. The plain field is a sibling layered above the
+// glass view, so its text is never covered by the effect. A capsule-shaped
+// accent ring drawn on the container marks focus, like Safari's URL bar.
+- (void)setupAddressBarField
+{
+    NSToolbarItem *addressItem = nil;
+    for (NSToolbarItem *item in _mainWindow.toolbar.items) {
+        if ([item.itemIdentifier isEqualToString:kWellyToolbarAddressItem]) {
+            addressItem = item;
+            break;
+        }
+    }
+    if (addressItem == nil || ![addressItem.view isKindOfClass:[NSTextField class]])
+        return;
+
+    NSTextField *oldField = (NSTextField *)addressItem.view;
+    // Replace the xib-loaded field with the focus-tracking subclass. The
+    // class cannot be swapped in place with object_setClass(): NSToolbarItem
+    // keeps KVO observations on its view, and changing the class would
+    // corrupt them (crash in -[NSToolbarItem _forceSetView:]). Create a new
+    // field instead, copy the properties resolved at nib-load time (the
+    // localized placeholder among them) and rewire the references.
+    WLAddressTextField *field = [[WLAddressTextField alloc] initWithFrame:oldField.frame];
+    field.placeholderString = oldField.placeholderString;
+    field.stringValue = oldField.stringValue;
+    field.editable = oldField.editable;
+    field.selectable = oldField.selectable;
+    field.cell.font = oldField.cell.font;
+    field.cell.alignment = oldField.cell.alignment;
+    field.toolTip = oldField.toolTip;
+    field.target = oldField.target;
+    field.action = oldField.action;
+    field.nextKeyView = oldField.nextKeyView;
+    field.delegate = self;
+    field.bezeled = NO;
+    field.drawsBackground = NO;
+    // The default focus ring would be a rectangle around the bare field; a
+    // capsule ring is drawn on the container instead.
+    field.focusRingType = NSFocusRingTypeNone;
+    _addressBar = field;
+    _mainWindow.initialFirstResponder = field;
+
+    // The system toolbar draws its button group pills 36pt tall, and the
+    // SwiftUI glass renders exactly at the hosted view's bounds (measured),
+    // so a 4pt vertical oversize on the 28pt container yields the 36pt
+    // capsule. The field sits above the glass in the plain container,
+    // centered. The 310pt width leaves room for the placeholder text.
+    NSView *container = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 310, 28)];
+    container.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [container.widthAnchor constraintEqualToConstant:310],
+        [container.heightAnchor constraintEqualToConstant:28],
+    ]];
+
+    NSView *glass = [WLLAddressGlassView makeView];
+    [container addSubview:glass];
+
+    // Capsule-shaped accent ring tracing the visible 36pt capsule while the
+    // field is being edited, like Safari's focused URL bar.
+    NSView *ring = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 36, 36)];
+    ring.translatesAutoresizingMaskIntoConstraints = NO;
+    ring.wantsLayer = YES;
+    ring.layer.cornerRadius = 18;
+    ring.layer.borderWidth = 0;
+    ring.layer.borderColor = [NSColor controlAccentColor].CGColor;
+    [container addSubview:ring];
+    _addressFieldContentView = ring;
+
+    addressItem.view = container;
+    field.translatesAutoresizingMaskIntoConstraints = NO;
+    [container addSubview:field];
+    [NSLayoutConstraint activateConstraints:@[
+        [glass.leadingAnchor constraintEqualToAnchor:container.leadingAnchor],
+        [glass.trailingAnchor constraintEqualToAnchor:container.trailingAnchor],
+        [glass.topAnchor constraintEqualToAnchor:container.topAnchor constant:-4],
+        [glass.bottomAnchor constraintEqualToAnchor:container.bottomAnchor constant:4],
+        [ring.leadingAnchor constraintEqualToAnchor:container.leadingAnchor],
+        [ring.trailingAnchor constraintEqualToAnchor:container.trailingAnchor],
+        [ring.topAnchor constraintEqualToAnchor:container.topAnchor constant:-4],
+        [ring.bottomAnchor constraintEqualToAnchor:container.bottomAnchor constant:4],
+        [field.centerYAnchor constraintEqualToAnchor:container.centerYAnchor],
+        [field.leadingAnchor constraintEqualToAnchor:container.leadingAnchor constant:16],
+        [field.trailingAnchor constraintEqualToAnchor:container.trailingAnchor constant:-16],
+    ]];
+
+    // Clicking anywhere on the capsule focuses the field, like Safari's URL
+    // bar. The field itself handles clicks on its text area; the ring and
+    // the glass cover the rest of the capsule and forward clicks to it.
+    NSClickGestureRecognizer *ringTap =
+        [[NSClickGestureRecognizer alloc] initWithTarget:self
+                                                  action:@selector(addressCapsuleClicked:)];
+    [ring addGestureRecognizer:ringTap];
+    NSClickGestureRecognizer *glassTap =
+        [[NSClickGestureRecognizer alloc] initWithTarget:self
+                                                  action:@selector(addressCapsuleClicked:)];
+    [glass addGestureRecognizer:glassTap];
+}
+
+// Toggles the capsule-shaped accent ring drawn around the address capsule
+// while the field is being edited, matching Safari's focused URL bar.
+- (void)setAddressFieldFocusVisible:(BOOL)visible
+{
+    if (_addressFieldContentView == nil)
+        return;
+    _addressFieldContentView.layer.borderWidth = visible ? 3 : 0;
+}
+
+- (void)controlTextDidBeginEditing:(NSNotification *)notification
+{
+    [self setAddressFieldFocusVisible:YES];
+}
+
+- (void)controlTextDidEndEditing:(NSNotification *)notification
+{
+    [self setAddressFieldFocusVisible:NO];
+}
+
+- (void)addressCapsuleClicked:(NSClickGestureRecognizer *)gesture
+{
+    [_mainWindow makeFirstResponder:_addressBar];
 }
 
 - (BOOL)validateToolbarItem:(NSToolbarItem *)theItem {

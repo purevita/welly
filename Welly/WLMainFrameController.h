@@ -16,7 +16,7 @@
 
 @class WLTabBarControl;
 
-@interface WLMainFrameController : NSObject <NSTabViewDelegate> {
+@interface WLMainFrameController : NSObject <NSTabViewDelegate, NSTextFieldDelegate> {
     /* composeWindow */
     IBOutlet NSTextView *_composeText;
     IBOutlet NSPanel *_composeWindow;

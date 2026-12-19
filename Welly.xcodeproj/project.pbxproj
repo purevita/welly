@@ -31,6 +31,7 @@
 		9C76A24C1F42B6400044F830 /* WLTabView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2461F42B6400044F830 /* WLTabView.m */; };
 		9C76A24E1F42B6400044F830 /* WLTabBarControl.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A24B1F42B6400044F830 /* WLTabBarControl.m */; };
 		9C76A2661F42B69D0044F830 /* WLMainFrameController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A25F1F42B69D0044F830 /* WLMainFrameController.m */; };
+		5E00000000000000000000A1 /* WLLAddressGlassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E00000000000000000000A2 /* WLLAddressGlassView.swift */; };
 		9C76A2681F42B69D0044F830 /* WLMainFrameController+TabControl.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2631F42B69D0044F830 /* WLMainFrameController+TabControl.m */; };
 		9C76A2691F42B69D0044F830 /* WLMainFrameController+FullScreen.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A2651F42B69D0044F830 /* WLMainFrameController+FullScreen.m */; };
 		9C76A2721F42B6AD0044F830 /* WLComposePanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C76A26B1F42B6AD0044F830 /* WLComposePanelController.m */; };
@@ -146,6 +147,7 @@
 		9C76A24B1F42B6400044F830 /* WLTabBarControl.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLTabBarControl.m; sourceTree = "<group>"; };
 		9C76A25E1F42B69D0044F830 /* WLMainFrameController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WLMainFrameController.h; sourceTree = "<group>"; };
 		9C76A25F1F42B69D0044F830 /* WLMainFrameController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WLMainFrameController.m; sourceTree = "<group>"; };
+		5E00000000000000000000A2 /* WLLAddressGlassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WLLAddressGlassView.swift; sourceTree = "<group>"; };
 		9C76A2621F42B69D0044F830 /* WLMainFrameController+TabControl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "WLMainFrameController+TabControl.h"; sourceTree = "<group>"; };
 		9C76A2631F42B69D0044F830 /* WLMainFrameController+TabControl.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "WLMainFrameController+TabControl.m"; sourceTree = "<group>"; };
 		9C76A2641F42B69D0044F830 /* WLMainFrameController+FullScreen.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "WLMainFrameController+FullScreen.h"; sourceTree = "<group>"; };
@@ -402,6 +404,7 @@
 				9C76A2631F42B69D0044F830 /* WLMainFrameController+TabControl.m */,
 				9C76A2641F42B69D0044F830 /* WLMainFrameController+FullScreen.h */,
 				9C76A2651F42B69D0044F830 /* WLMainFrameController+FullScreen.m */,
+				5E00000000000000000000A2 /* WLLAddressGlassView.swift */,
 			);
 			name = "Main Frame Controller";
 			sourceTree = "<group>";
@@ -695,6 +698,7 @@
 				9C76A2431F42B6300044F830 /* WLPopUpMessage.m in Sources */,
 				9C769D7F1F42B55A0044F830 /* WLTerminalFeeder.m in Sources */,
 				9C76A2661F42B69D0044F830 /* WLMainFrameController.m in Sources */,
+				5E00000000000000000000A1 /* WLLAddressGlassView.swift in Sources */,
 				9C76A2401F42B6300044F830 /* WLTerminalView.m in Sources */,
 				9C769D811F42B55A0044F830 /* YLEmoticon.m in Sources */,
 				9C76A2D91F42B8B00044F830 /* WLEncoder.m in Sources */,
@@ -956,6 +960,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2026.12;
+				SWIFT_VERSION = 5.0;
 				OTHER_CFLAGS = "-D__DUMPPACKET__";
 				PRODUCT_BUNDLE_IDENTIFIER = com.purevita.Welly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -982,6 +987,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2026.12;
+				SWIFT_VERSION = 5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.purevita.Welly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};

@@ -78,7 +78,7 @@
 "255.ibShadowedToolTip" = "[telnet://][id@]example.com[:port]\nssh[1|2]://[id@]example.com[:port]\nwss://[id@]example.com[:port][/bbs]";
 
 /* Class = "NSTextFieldCell"; placeholderString = "Site address, e.g., ssh://id@example.com"; ObjectID = "256"; */
-"256.placeholderString" = "站台位址，例如 ssh://id@example.com";
+"256.placeholderString" = "請輸入站台位址，例如 ssh://id@example.com";
 
 /* Class = "NSToolbarItem"; label = "Address"; ObjectID = "257"; */
 "257.label" = "位址";
