@@ -207,8 +207,23 @@
   （僅剩 MMTabBarView.framework 一個內嵌項，見 B-4），公證難度下降。
   A-8（UNUserNotificationCenter）的簽名註冊問題同屬此範疇，建議一併處理。
 
-### C-5. SF Symbols 圖標 — 可選
+### C-5. SF Symbols 圖標 — ✅ 已完成（2026-12-19，直接於 `author-minimal` 施工）
 - master `9771350` 已做 Preferences 工具列；可移植。純外觀。
+- **完成記錄**（移植 master `9771350` 之 `DBPrefsWindowController.m` 部分，+26/−4，
+  與 master 版本逐字節一致已驗證）：
+  - 偏好設置工具列四圖標：General→`gearshape`、Connection→`terminal`、
+    Colors→`paintpalette`（SF Symbols，macOS 11+；deployment target 26.6 無需判斷）。
+  - 新增 `WellyFontsSymbolImage()`：Fonts 分頁手繪 16×16 template "A" glyph——
+    SF Symbols `textformat` 為文字型符號、工具列會以在地語文字樣渲染
+    （中文環境顯示「格式」），故改語言無關手繪 A。
+  - 原 commit 之 AGENTS.md／README.md 變更未移植；A-3 曾改過同檔，但
+    `setupToolbar` 區域與 master 變更前版本一致，直接移植無衝突。
+- 驗證：xcodebuild Debug BUILD SUCCEEDED；使用者 GUI 實測通過（2026-12-19：
+  四圖標正確、Fonts 顯示「A」非「格式」、分頁切換正常）。
+- 附帶發現（範圍外）：master `2ae62b4` 之 `restoreDefaultColors:`（恢復傳統 ANSI
+  色盤＋重繪洩漏修復）不存在於基點 `9ff2f7f`，屬 master 獨有功能；兩分支另有
+  實質功能差異（master 含移除表情、移除 IP 定位、app icon 更新等），
+  整併與否為獨立議題。
 
 ## D. 程式碼模式（低優先，cosmetic）
 
@@ -230,7 +245,7 @@
 | 5 | A-3 移除 Default Client 死功能 | 小 | 中 | ✅ 完成 |
 | 6 | A-4 NSKeyedArchiver 更換（含遷移） | 小中 | 中 | ✅ 完成（方案 B：直接換新、不遷移） |
 | 7 | C-3 Dark mode | 中大 | 中 | ⏳ 待辦 |
-| 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 | C-2 ✅ 完成；C-5 ⏳ 待辦 |
+| 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 | ✅ C-2／C-5 完成 |
 | 9 | B-2 websocat 原生／B-4 MMTabBarView 替換／B-3 原生 TCP | 大 | 觀察 | B-2 ✅、B-3 ✅；B-4 續觀察 |
 | 10 | A-8 NSUserNotificationCenter 遷移 | 小 | 往後排（連動 C-4） | ⏸ 往後排 |
 
