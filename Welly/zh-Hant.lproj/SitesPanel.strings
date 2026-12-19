@@ -87,7 +87,7 @@
 "64.title" = "自動應答：";
 
 /* Class = "NSTextFieldCell"; title = "For SSH connections only"; ObjectID = "66"; */
-"66.title" = "代理服务器设置仅对 SSH 連線";
+"66.title" = "代理伺服器設置僅對 SSH 連線有效";
 
 /* Class = "NSTextFieldCell"; title = "All settings will be applied after reconnection"; ObjectID = "68"; */
 "68.title" = "這些設定將在重新連線後生效";
