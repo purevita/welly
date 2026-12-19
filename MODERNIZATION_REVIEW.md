@@ -94,11 +94,12 @@
 - 位置：`Welly/WLEditingCursorMoveHotspotHandler.m`（僅 `+initialize` 執行一次，洩漏約 1KB）。
 - 主要洩漏熱點（WLTermView／WLAsciiArtRender）已於 `1c52ecd` 清除。
 
-### A-7. Carbon import 清理 — 瑣事
-- `Welly/WLTerminalView.m`：只 import 未使用，可刪。
+### A-7. Carbon import 清理 — ✅ 已完成（2026-12-19）
+- `Welly/WLTerminalView.m`：只 import 未使用 → 已刪除 `#import <Carbon/Carbon.h>`
+  （覆查檔案內無任何 Carbon 符號使用；xcodebuild Debug BUILD SUCCEEDED）。
 - `Welly/WLContextualMenuManager.m`：為私有 API 而 import，隨 A-1 一併移除。
 
-### A-8. `NSUserNotificationCenter` → `UNUserNotificationCenter` — ⏳ 待辦（2026-12-19）
+### A-8. `NSUserNotificationCenter` → `UNUserNotificationCenter` — ⏸ 往後排（2026-12-19 登記）
 - 現況：新消息通知鏈使用舊 API——`WLMessageDelegate.m` 送通知、
   `WLUserNotificationCenterDelegate.h/.m` 處理點擊切分頁與顯示與否。
 - 棄用狀態：SDK 27.3 headers 對 `NSUserNotification`、`NSUserNotificationCenter`、
@@ -116,7 +117,8 @@
   `UNNotificationRequest.userInfo` 原樣沿用。
 - 風險：沙盒 app 的 `UNUserNotificationCenter` 需有效 code signature 才能向系統註冊；
   ad-hoc／development 簽名 build 需 GUI 實測確認；首次啟動會跳出一次通知權限請求。
-- 優先：低（不緊急，API 仍存活）；工時：小（三個檔案＋實測）。
+- 處置：往後排（2026-12-19 使用者裁示）——因涉及簽名註冊不確定性，
+  建議與 C-4（公證／簽名）一併處理。工時：小（三個檔案＋實測）。
 
 ## B. 架構層（大改，依需求評估）
 
@@ -178,8 +180,11 @@
 
 ### C-4. 公證／散布 — 視目標而定
 - Entitlements 現僅 `app-sandbox`＋`network.client`：本機執行 OK。
-- 若欲上 MAS／公證散布：需 hardened runtime；且 **bundled 的 plink／websocat
-  二進位是公證痛點**（又一條改原生網路的理由，見 B-2/B-3）。
+- 若欲上 MAS／公證散布：需 hardened runtime。
+- 2026-12-19 更新：原「bundled plink／websocat 二進位是公證痛點」已不成立——
+  B-1／B-2／B-3 後全數改原生／系統實作，套件內無外部命令二進位
+  （僅剩 MMTabBarView.framework 一個內嵌項，見 B-4），公證難度下降。
+  A-8（UNUserNotificationCenter）的簽名註冊問題同屬此範疇，建議一併處理。
 
 ### C-5. SF Symbols 圖標 — 可選
 - master `9771350` 已做 Preferences 工具列；可移植。純外觀。
@@ -195,18 +200,18 @@
 
 ## 建議執行順序
 
-| # | 項目 | 工作量 | 優先 |
-|---|---|---|---|
-| 1 | B-1 SSH 重构（含修 `StrictHostKeyChecking=no`、移除 plink） | 中 | 高 |
-| 2 | A-1 移除私有 API Spotlight | 小 | 高 |
-| 3 | A-2 SecItem 遷移 | 小中 | 高 |
-| 4 | C-1 移除 Help Book | 小 | 中 |
-| 5 | A-3 移除 Default Client 死功能 | 小 | 中 |
-| 6 | A-4 NSKeyedArchiver 更換（含遷移） | 小中 | 中 |
-| 7 | C-3 Dark mode | 中大 | 中 |
-| 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 |
-| 9 | B-2 websocat 原生／B-4 MMTabBarView 替換／B-3 原生 TCP | 大 | 觀察 |
-| 10 | A-8 NSUserNotificationCenter 遷移 | 小 | 低 |
+| # | 項目 | 工作量 | 優先 | 狀態（2026-12-19） |
+|---|---|---|---|---|
+| 1 | B-1 SSH 重构（含修 `StrictHostKeyChecking=no`、移除 plink） | 中 | 高 | ✅ 完成 |
+| 2 | A-1 移除私有 API Spotlight | 小 | 高 | ✅ 完成 |
+| 3 | A-2 SecItem 遷移 | 小中 | 高 | ✅ 完成 |
+| 4 | C-1 移除 Help Book | 小 | 中 | ✅ 完成 |
+| 5 | A-3 移除 Default Client 死功能 | 小 | 中 | ✅ 完成 |
+| 6 | A-4 NSKeyedArchiver 更換（含遷移） | 小中 | 中 | ✅ 完成（方案 B：直接換新、不遷移） |
+| 7 | C-3 Dark mode | 中大 | 中 | ⏳ 待辦 |
+| 8 | C-2 Touch Bar 移除／C-5 SF Symbols | 小 | 低 | ⏳ 待辦（C-2 排下一步） |
+| 9 | B-2 websocat 原生／B-4 MMTabBarView 替換／B-3 原生 TCP | 大 | 觀察 | B-2 ✅、B-3 ✅；B-4 續觀察 |
+| 10 | A-8 NSUserNotificationCenter 遷移 | 小 | 往後排（連動 C-4） | ⏸ 往後排 |
 
 **不動清單**：A-5（calibrated 色路径＝目前外觀的基礎）、
 `MEMORY_COLOR_NOTES.md` 記載的渲染機制（已現代化完成）。
@@ -396,8 +401,11 @@ WebSocket（原生 WS）路徑零改動。
       連續 6 次全部 ready（log `gen=1→3→5→7→9→11→13`，每輪
       `state=5 旧 cancelled → state=2 新 preparing → state=3 ready`）；
       wss（PTT WebSocket）回歸正常。
-- [ ] `ssh://bbs@ptt.cc` 回歸（路徑未動，待補測）。
-- [ ] `ps aux | grep nc` 確認無 nc 程序（待補）。
+- [x] `ssh://bbs@ptt.cc` 回歸（2026-12-19 補記：B-3 後使用者實連已達站台閘門、
+      完成密碼設定流程，ssh 路徑經實際使用驗證正常）。
+- [x] nc 程序確認（2026-12-19 補記：`WLPTY.m` 原始碼已零引用 `/usr/bin/nc`，
+      不可能於執行期啟動；檢查時 Welly 未執行，app 執行中可隨時以
+      `ps aux | grep /usr/bin/nc` 複驗）。
 - [x] 废站台處置：bbs.zixia.net 已 CNAME 至 zixia.github.io（GitHub Pages，
       無 telnet）、107.23.37.111（AWS EC2）23 端口無回應——自
       `loadDefaultSites` 移除「未名空间」「大话西游BBS」两筆
