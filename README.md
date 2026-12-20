@@ -8,6 +8,26 @@
 
 **系統需求**：macOS 26.6 或更新版本；Apple Silicon（arm64）原生，不再支援 Intel Mac。
 
+## 介面與圖標
+
+相較於原版，本版的外觀全面煥新：
+
+<p align="center">
+  <img src="Welly/Images.xcassets/AppIcon.appiconset/welly_1024x1024.png" width="128" alt="Welly 圖標">
+</p>
+
+### 主視窗
+
+全新 liquid-glass 風格工具列與地址欄，搭配原生 Retina 2x 渲染，畫面更銳利：
+
+![Welly 主視窗](Screenshots/main-window.png)
+
+### 偏好設定
+
+現代化設定視窗，採用 SF Symbols 工具列與分頁式設定：
+
+![Welly 偏好設定](Screenshots/preferences.png)
+
 ## 本版重點改進
 
 ### 安全性
