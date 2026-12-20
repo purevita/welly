@@ -38,9 +38,9 @@ const NSNotificationName WLTerminalBBSStateDidChangeNotification = @"WLTerminalB
             // NOTE: in case _cursorX will exceed _column size (at the border of the
             //		 screen), we allocate one more unit for this array
             _grid[i] = (cell *)malloc(sizeof(cell) * (_maxColumn + 1));
-            _dirty[i] = (BOOL *)malloc(sizeof(BOOL) * _maxColumn);
+            _dirty[i] = (BOOL *)calloc(_maxColumn + 1, sizeof(BOOL));
         }
-        _textBuf = (unichar *)malloc(sizeof(unichar) * (_maxRow * _maxColumn + 1));
+        _textBuf = (unichar *)malloc(sizeof(unichar) * (_maxRow * (_maxColumn + 1) + 1));
         
         _observers = [[NSMutableSet alloc] init];
         
