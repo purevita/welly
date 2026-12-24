@@ -111,7 +111,6 @@
     [self setIsProcessing:NO];
     [self setConnected:NO];
     [_feeder clearAll];
-    [_terminal clearAll];
 }
 
 #pragma mark -
